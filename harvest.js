@@ -40,7 +40,7 @@ function mount(host,opts){
   const ro=new ResizeObserver(fit);ro.observe(host);fit();
   const slides=i=>(sec(D,i).slides||[]);
   const visible=()=>DEF.map((_,i)=>i).filter(i=>sec(D,i).on!==false);
-  function swap(html,cls){st.querySelectorAll('.view:not(.out)').forEach(v=>{v.classList.add('out');setTimeout(()=>v.remove(),340)});const n=document.createElement('div');n.className='view '+cls;n.innerHTML=html;st.appendChild(n);return n}
+  function swap(html,cls){st.dataset.v=cls.split(' ')[0];st.querySelectorAll('.view:not(.out)').forEach(v=>{v.classList.add('out');setTimeout(()=>v.remove(),340)});const n=document.createElement('div');n.className='view '+cls;n.innerHTML=html;st.appendChild(n);return n}
   /* opening */
   function renderOpen(){swap(`<div class="story"></div><div class="sub">${esc(D.title||'حصاد العام 2026')}</div>${strip6()}`,'v-open')}
   /* home */

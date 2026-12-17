@@ -8,7 +8,8 @@
   position:absolute;left:50%;top:50%;width:2304px;height:960px;overflow:hidden;background:var(--bg) url(img/bg.jpg) center/cover;
   font-family:'HV','HVR',sans-serif;color:var(--wh);direction:rtl;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .hv :where(button){font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-.hv .bn{position:absolute;top:107px;left:123px;width:59px;height:72px;background:var(--cr);-webkit-mask:url(img/logo.png) center/contain no-repeat;mask:url(img/logo.png) center/contain no-repeat;z-index:5}
+.hv .bn{position:absolute;top:96px;left:123px;width:166px;height:97px;background:var(--cr);-webkit-mask:url(img/story.png) left center/contain no-repeat;mask:url(img/story.png) left center/contain no-repeat;z-index:5;transition:opacity .4s}
+.hv[data-v=v-open] .bn,.hv[data-v=v-home] .bn{opacity:0}
 .hv .view{position:absolute;inset:0}
 @keyframes up{from{opacity:0;transform:translate3d(0,50px,0)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
