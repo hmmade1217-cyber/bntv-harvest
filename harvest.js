@@ -112,10 +112,11 @@ function mount(host,opts){
     if(S.v==='open')return home();
     if(S.v==='home'){const t=e.target.closest('.tile[data-s]');if(t)open(+t.dataset.s);return}
     if(S.v==='slide')next()});
+  function nth(n){const vis=visible();const i=vis[n-1];if(i==null||!slides(i).length)return;if(S.v==='slide'&&S.si===i&&S.k===0)return;open(i)}
   function set(d){D=d||D;if(S.v==='slide'&&!slides(S.si)[S.k])S={v:'home',si:0,k:0};render()}
   function show(i,k){S={v:'slide',si:i,k:k||0};renderSlide(false)}
   render();
-  return {set,next,prev,home,open,show,root:st,state:()=>Object.assign({},S),destroy(){ro.disconnect();st.remove()}};
+  return {set,next,prev,home,open,show,nth,root:st,state:()=>Object.assign({},S),destroy(){ro.disconnect();st.remove()}};
 }
 window.BNHarvest={TALL:/[?&]size=1080\b/.test(location.search),mount,DEF,ICONS,CARDC};
 })();

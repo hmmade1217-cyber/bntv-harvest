@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#2A1019">
 <title>القصة الكاملة — حصاد العام 2026</title>
-<link rel="stylesheet" href="harvest.css?v=1797514554">
+<link rel="stylesheet" href="harvest.css?v=1797514948">
 <style>html,body{margin:0;height:100%;background:#12070b;overflow:hidden}#host{position:fixed;inset:0}</style>
 </head>
 <body>
 <div id="host"></div>
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=1797514554"></script>
+<script src="firebase-config.js?v=1797514948"></script>
 <script src="map-data.js"></script>
-<script src="core.js?v=1797514554"></script>
-<script src="demo.js?v=1797514554"></script>
-<script src="harvest.js?v=1797514554"></script>
+<script src="core.js?v=1797514948"></script>
+<script src="demo.js?v=1797514948"></script>
+<script src="harvest.js?v=1797514948"></script>
 <script>
 /* شاشة العرض — للعرض فقط. المحتوى يأتي من موقع التحرير عند «نشر إلى الشاشة». */
 (async function(){
@@ -28,7 +28,8 @@
     Cloud.db.collection('harvest').doc('published').onSnapshot(async sn=>{if(!sn.exists)return;const d=sn.data();if(!d.version||d.version<=ver)return;
       try{const data=await Cloud.fromCloud(JSON.parse(d.json));ver=d.version;await KV.set('harvest-published',{version:ver,data});H.set(data)}catch(e){}},()=>{});
   }
-  document.addEventListener('keydown',e=>{const k=e.key;
+  document.addEventListener('keydown',e=>{const k=e.key;const dm=/^(Digit|Numpad)([0-9])$/.exec(e.code||'');
+    if(dm&&!e.ctrlKey&&!e.altKey){e.preventDefault();const n=+dm[2];if(n===0)H.home();else H.nth(n);return}
     if(k===' '||k==='Enter'||k==='PageDown'||k==='ArrowLeft'||k==='ArrowDown'){e.preventDefault();if(e.shiftKey)H.prev();else H.next()}
     else if(k==='PageUp'||k==='ArrowRight'||k==='ArrowUp'||k==='Backspace'){e.preventDefault();H.prev()}
     else if(k==='Escape'||k==='Home'){e.preventDefault();H.home()}
