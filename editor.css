@@ -25,7 +25,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--red);border-colo
 .sec{margin-top:18px}
 .sec>h2{font-size:15px;font-weight:600;color:var(--mut);margin-bottom:8px}
 .box{background:var(--bg);border:1px solid var(--ln);border-radius:18px;padding:14px}
-.prev{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#12070b}
+.prev{position:relative;width:100%;aspect-ratio:2304/960;border-radius:14px;overflow:hidden;background:#12070b}
 .prev .hostp{position:absolute;inset:0}
 .full{position:fixed;inset:0;z-index:200;background:#12070b}
 .full .hostp{position:absolute;inset:0}

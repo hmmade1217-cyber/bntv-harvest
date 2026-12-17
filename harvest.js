@@ -29,7 +29,7 @@ function mount(host,opts){
   const st=document.createElement('div');st.className='hv';st.innerHTML='<div class="bn"></div><div class="view"></div>';host.appendChild(st);
   const view=()=>st.querySelector('.view');
   let D={title:'حصاد العام 2026',sections:[]},S={v:'open',si:0,k:0},done={};
-  function fit(){const k=Math.min(host.clientWidth/1920,host.clientHeight/1080)||1;st.style.transform=`translate(-50%,-50%) scale(${k})`}
+  function fit(){const k=Math.min(host.clientWidth/2304,host.clientHeight/960)||1;st.style.transform=`translate(-50%,-50%) scale(${k})`}
   const ro=new ResizeObserver(fit);ro.observe(host);fit();
   const slides=i=>(sec(D,i).slides||[]);
   const visible=()=>DEF.map((_,i)=>i).filter(i=>sec(D,i).on!==false);
@@ -80,7 +80,7 @@ function mount(host,opts){
   /* input */
   let x0=0,y0=0;
   st.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY});
-  st.addEventListener('pointerup',e=>{const k=st.getBoundingClientRect().width/1920||1;const dx=(e.clientX-x0)/k,dy=(e.clientY-y0)/k;
+  st.addEventListener('pointerup',e=>{const k=st.getBoundingClientRect().width/2304||1;const dx=(e.clientX-x0)/k,dy=(e.clientY-y0)/k;
     if(Math.abs(dx)>110&&Math.abs(dx)>Math.abs(dy)*1.3){return dx>0?next():prev()}
     if(Math.hypot(dx,dy)>25)return;
     if(S.v==='open')return home();
