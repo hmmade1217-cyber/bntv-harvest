@@ -13,17 +13,20 @@ const ICONS={
  shield:'<svg viewBox="0 0 48 48"><path d="M24 6 39 12v11c0 10-7 17-15 19C16 40 9 33 9 23V12z"/></svg>'
 };
 const DEF=[
- {key:'khadami',name:'الخدمي',color:'#FF6038',ink:'#fff',icon:'landmark'},
- {key:'riyadi',name:'الرياضي',color:'#00B6D3',ink:'#fff',icon:'trophy'},
- {key:'iqtisadi',name:'الاقتصادي',color:'#00B07F',ink:'#fff',icon:'chart'},
- {key:'siyasi',name:'السياسي',color:'#FE2132',ink:'#fff',icon:'columns'},
- {key:'kharji',name:'الخارجي',color:'#002489',ink:'#fff',icon:'globe'},
- {key:'askari',name:'العسكري',color:'#EBECDC',ink:'#2A1019',icon:'shield'}
+ {key:'khadami',light:'#FF9A72',name:'الخدمي',color:'#FF6038',ink:'#fff',icon:'landmark'},
+ {key:'riyadi',light:'#48E6FF',name:'الرياضي',color:'#00B6D3',ink:'#fff',icon:'trophy'},
+ {key:'iqtisadi',light:'#1EF0B0',name:'الاقتصادي',color:'#00B07F',ink:'#fff',icon:'chart'},
+ {key:'siyasi',light:'#FF6672',name:'السياسي',color:'#FE2132',ink:'#fff',icon:'columns'},
+ {key:'kharji',light:'#3E6BFF',name:'الخارجي',color:'#002489',ink:'#fff',icon:'globe'},
+ {key:'askari',light:'#FFFFFF',name:'العسكري',color:'#EBECDC',ink:'#2A1019',icon:'shield'}
 ];
 const CARDC=[['#FE2132','#fff'],['#FF6038','#fff'],['#00B07F','#fff'],['#00B6D3','#fff'],['#002489','#fff'],['#EBECDC','#2A1019']];
 const sec=(d,i)=>Object.assign({},DEF[i]||DEF[0],(d.sections||[])[i]||{});
 function strip6(){return `<div class="strip6">${['#00B6D3','#FF6038','#2A1019','#00B07F','#EBECDC','#002489'].map(c=>`<i style="background:${c}"></i>`).join('')}</div>`}
 
+function kash(n){const w=n.querySelector('.side .kw'),t=n.querySelector('.side .kn');if(!w||!t)return;const tw=t.getBoundingClientRect().width;let c=0;w.textContent='الحصاد';
+    while(c<14&&w.getBoundingClientRect().width<tw-4){c++;w.textContent='الحص'+'ـ'.repeat(c)+'اد'}
+    if(c&&w.getBoundingClientRect().width>tw+4){c--;w.textContent='الحص'+'ـ'.repeat(c)+'اد'}}
 function mount(host,opts){
   opts=opts||{};
   const st=document.createElement('div');st.className='hv';st.innerHTML='<div class="bn"></div><div class="view"></div>';host.appendChild(st);
@@ -48,7 +51,7 @@ function mount(host,opts){
     const side=sl.side||'left';
     let body='';
     if(sl.type==='headline'){
-      body=`<div class="cz t-headline"><div class="txt"><div class="plate a d1"><h2>${esc(sl.title)}</h2>${sl.body?`<p>${esc(sl.body)}</p>`:''}</div></div>
+      body=`<div class="cz t-headline"><div class="txt"><div class="plate a d1"><h2>${esc(sl.title)}</h2></div>${sl.body?`<p class="bd a d2">${esc(sl.body)}</p>`:''}</div>
         ${sl.img?`<div class="arch a d2"><div class="im" style="background-image:url('${sl.img}')"></div></div>`:''}</div>`}
     if(sl.type==='number'){
       body=`<div class="cz t-number">${sl.title?`<div class="plate a d1"><h2>${esc(sl.title)}</h2></div>`:''}<div class="big a d2"><span class="n" data-to="${+sl.value||0}" data-d="${+sl.decimals||0}">${fmt(0,+sl.decimals||0)}</span>${sl.unit?`<span class="u">${esc(sl.unit)}</span>`:''}</div></div>`}
@@ -58,12 +61,12 @@ function mount(host,opts){
     if(sl.type==='cards'){const it=(sl.items||[]).slice(0,3);
       body=`<div class="cz t-cards">${it.length?`<div class="row">${it.map((c,j)=>{const cc=CARDC[(c.color!=null?c.color:j)%CARDC.length];return `<div class="card a d${j+1}" style="--c:${cc[0]};--t:${cc[1]}"><span class="no">0${j+1}</span><b>${esc(c.title)}</b>${c.desc?`<span>${esc(c.desc)}</span>`:''}</div>`}).join('')}</div>`:''}
         ${sl.barLabel||sl.barPct?`<div class="bar a d4"><div class="bh"><b>${esc(sl.barLabel||'')}</b><span>%${+sl.barPct||0}</span></div><div class="tr"><i style="width:${Math.max(0,Math.min(100,+sl.barPct||0))}%"></i></div></div>`:''}</div>`}
-    return `<div class="side"><div class="yr"><i></i>${esc(D.title||'حصاد العام 2026')}</div><div class="tt" style="${(sl.strip||s.name).length>9?'font-size:46px':''}">${sl.strip?esc(sl.strip):'الحصاد<br>'+esc(s.name)}</div><div class="sp"></div><div class="ico">${ICONS[s.icon]||''}</div><div class="pg">${k+1} / ${n}</div></div>${body}`;
+    return `<div class="side"><div class="yr"><i></i>${esc(D.title||'حصاد العام 2026')}</div><div class="tt" style="${(sl.strip||s.name).length>12?'font-size:52px':''}">${sl.strip?esc(sl.strip):'<span class="kw">الحصاد</span><br><span class="kn">'+esc(s.name)+'</span>'}</div><div class="sp"></div><div class="ico">${ICONS[s.icon]||''}</div><div class="dots"><i></i><b></b></div><div class="pg">${k+1} / ${n}</div></div>${body}`;
   }
   function renderSlide(cont){
     const i=S.si,k=S.k,s=sec(D,i),list=slides(i),sl=list[k];if(!sl)return home();
     const n=swap(slideHTML(s,sl,i,k,list.length),'v-slide pl-'+(sl.side||'left')+(cont?' cont':''));
-    n.style.setProperty('--sc',s.color);n.style.setProperty('--sct',s.ink);
+    n.style.setProperty('--sc',s.color);n.style.setProperty('--sct',s.ink);n.style.setProperty('--sl',DEF[i].light||s.color);kash(n);
     const num=n.querySelector('.n[data-to]');if(num){const to=+num.dataset.to,d=+num.dataset.d,t0=performance.now()+300;const f=t=>{if(!num.isConnected)return;const q=Math.max(0,Math.min(1,(t-t0)/1700)),e=1-Math.pow(1-q,3);num.textContent=fmt(to*e,d);if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
   }
   function render(){if(S.v==='open')renderOpen();else if(S.v==='home')renderHome();else renderSlide(false)}
