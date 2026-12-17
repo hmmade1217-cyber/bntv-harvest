@@ -32,7 +32,7 @@ function kash(n){const ks=[...n.querySelectorAll('.side .kw')];if(!ks.length)ret
     while(c<24&&el.offsetWidth<T-3){c++;el.textContent=stretch(w,c)}
     if(c&&el.offsetWidth>T+3)el.textContent=stretch(w,c-1)})}
 /* per-slide position/size of elements: sl.pos = {key:{x,y,s}} in stage px */
-function applyPos(el,p){if(!el)return;el.style.translate=p&&(p.x||p.y)?`${Math.round(p.x||0)}px ${Math.round(p.y||0)}px`:'';el.style.scale=p&&p.s&&p.s!==1?String(p.s):''}
+function applyPos(el,p){if(!el)return;el.style.translate=p&&(p.x||p.y)?`${Math.round(p.x||0)}px ${Math.round(p.y||0)}px`:'';el.style.scale=p&&p.s&&p.s!==1?String(p.s):'';if(el.classList.contains('tile'))el.style.zIndex=p?'2':''}
 function applyAll(root,view,sl){const pos=(sl&&sl.pos)||{};if(view)view.querySelectorAll('[data-k]').forEach(el=>applyPos(el,pos[el.dataset.k]));applyPos(root.querySelector('.bn'),sl?pos.bn:null)}
 function mount(host,opts){
   opts=opts||{};
@@ -49,9 +49,10 @@ function mount(host,opts){
   /* home */
   function renderHome(){
     const vis=visible();
-    const n=swap(`<div class="head a"><div class="story"></div><div class="t"><b>${esc(D.title||'حصاد العام 2026')}</b><span>تلفزيون بنغازي</span></div></div>
+    const n=swap(`<div class="head a" data-k="head"><div class="story"></div><div class="t"><b>${esc(D.title||'حصاد العام 2026')}</b><span>تلفزيون بنغازي</span></div></div>
       <div class="grid">${vis.map((i,j)=>{const s=sec(D,i),c=slides(i).length;
-        return `<div class="tile ${done[i]?'done':''} ${c?'':'empty'}" data-s="${i}" style="--c:${s.color};--t:${s.ink};animation-delay:${.15+j*.08}s"><div class="ic">${ICONS[s.icon]||''}</div><div class="nm"><small>الحصاد</small><b>${esc(s.name)}</b></div><span class="cnt">${c} ${c===1?'شريحة':'شرائح'}</span></div>`}).join('')}</div>`,'v-home');
+        return `<div class="tile ${done[i]?'done':''} ${c?'':'empty'}" data-s="${i}" data-k="t-${s.key}" style="--c:${s.color};--t:${s.ink};animation-delay:${.15+j*.08}s"><div class="ic">${ICONS[s.icon]||''}</div><div class="nm"><small>الحصاد</small><b>${esc(s.name)}</b></div><span class="cnt">${c} ${c===1?'شريحة':'شرائح'}</span></div>`}).join('')}</div>`,'v-home');
+    applyAll(st,n,D.homeLayout||null);applyPos(st.querySelector('.bn'),null);
   }
   /* slides */
   /* geometry taken from the designer's PSDs (2304x960) */
