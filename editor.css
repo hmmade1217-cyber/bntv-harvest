@@ -1,7 +1,7 @@
 /* BNTV Touch editor — mobile first, BN identity */
 :root{--bg:#2B111B;--bg2:#3a1824;--bg3:#1d0a12;--red:#FE2132;--org:#FF6038;--cy:#00B6D3;--cr:#EBECDC;--wh:#FCF0F0;--mut:rgba(235,236,220,.6);--ln:rgba(235,236,220,.14)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg3);color:var(--wh);font-family:'HV',sans-serif;min-height:100%}
+html,body{background:var(--bg3);color:var(--wh);font-family:'HV','HVR',sans-serif;min-height:100%}
 body{font-size:16px;line-height:1.5}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,textarea,select{font:inherit;color:var(--wh);background:var(--bg3);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;width:100%;font-size:17px}

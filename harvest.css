@@ -1,9 +1,12 @@
 /* BNTV — حصاد العام 2026 · interactive studio screen. Identity from "Benghazi TV – Annual Review 2026". */
-@font-face{font-family:'HV';src:url(fonts/readex.woff2) format('woff2');font-weight:160 700;font-display:block}
+@font-face{font-family:'HV';src:url(fonts/shaheen-medium.woff2) format('woff2');font-weight:100 599;font-display:block}
+@font-face{font-family:'HV';src:url(fonts/shaheen-bold.woff2) format('woff2');font-weight:600 799;font-display:block}
+@font-face{font-family:'HV';src:url(fonts/shaheen-black.woff2) format('woff2');font-weight:800 900;font-display:block}
+@font-face{font-family:'HVR';src:url(fonts/readex.woff2) format('woff2');font-weight:160 700;font-display:swap}
 .hv,.hv *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 .hv{--bg:#2A1019;--plate:#3a1621;--cr:#EBECDC;--wh:#FCF0F0;--red:#FE2132;--sc:#FE2132;--sct:#fff;
   position:absolute;left:50%;top:50%;width:2304px;height:960px;overflow:hidden;background:var(--bg) url(img/bg.jpg) center/cover;
-  font-family:'HV',sans-serif;color:var(--wh);direction:rtl;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  font-family:'HV','HVR',sans-serif;color:var(--wh);direction:rtl;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .hv :where(button){font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hv .bn{position:absolute;top:107px;left:123px;width:59px;height:72px;background:var(--cr);-webkit-mask:url(img/logo.png) center/contain no-repeat;mask:url(img/logo.png) center/contain no-repeat;z-index:5}
 .hv .view{position:absolute;inset:0}
