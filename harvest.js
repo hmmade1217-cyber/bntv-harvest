@@ -33,10 +33,10 @@ function kash(n){const ks=[...n.querySelectorAll('.side .kw')];if(!ks.length)ret
     const sc=el.closest('.hv').getBoundingClientRect().width/2304;if(c&&el.getBoundingClientRect().width/sc>T+3)el.textContent=stretch(w,c-1)})}
 function mount(host,opts){
   opts=opts||{};
-  const st=document.createElement('div');st.className='hv';st.innerHTML='<div class="bn"></div><div class="view"></div>';host.appendChild(st);
+  const H=opts.h||(/[?&]size=1080\b/.test(location.search)?1296:960);const st=document.createElement('div');st.className='hv'+(H>960?' tall':'');st.innerHTML='<div class="bn"></div><div class="view"></div>';host.appendChild(st);
   const view=()=>st.querySelector('.view');
   let D={title:'حصاد العام 2026',sections:[]},S={v:'open',si:0,k:0},done={};
-  function fit(){const k=Math.min(host.clientWidth/2304,host.clientHeight/960)||1;st.style.transform=`translate(-50%,-50%) scale(${k})`}
+  function fit(){const k=Math.min(host.clientWidth/2304,host.clientHeight/H)||1;st.style.transform=`translate(-50%,-50%) scale(${k})`}
   const ro=new ResizeObserver(fit);ro.observe(host);fit();
   const slides=i=>(sec(D,i).slides||[]);
   const visible=()=>DEF.map((_,i)=>i).filter(i=>sec(D,i).on!==false);
@@ -117,5 +117,5 @@ function mount(host,opts){
   render();
   return {set,next,prev,home,open,show,root:st,state:()=>Object.assign({},S),destroy(){ro.disconnect();st.remove()}};
 }
-window.BNHarvest={mount,DEF,ICONS,CARDC};
+window.BNHarvest={TALL:/[?&]size=1080\b/.test(location.search),mount,DEF,ICONS,CARDC};
 })();

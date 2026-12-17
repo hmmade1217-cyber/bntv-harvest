@@ -1,7 +1,10 @@
 // القصة الكاملة — شاشة العرض (Windows). Opens the published display full-screen on the studio screen.
 const { app, BrowserWindow, screen, powerSaveBlocker, globalShortcut } = require('electron');
 const path = require('path');
-const REMOTE = 'https://hmmade1217-cyber.github.io/bntv-harvest/?app=1';
+// Same exe for both screens: a copy whose name contains "1080" (or run with --size=1080) shows the 1920x1080 version.
+const EXE = String(process.env.PORTABLE_EXECUTABLE_FILE || process.execPath);
+const HD = /1080/.test(path.basename(EXE)) || process.argv.includes('--size=1080');
+const REMOTE = 'https://hmmade1217-cyber.github.io/bntv-harvest/?app=1' + (HD ? '&size=1080' : '');
 const LOCAL = path.join(__dirname, 'site', 'index.html');
 let win, dispIndex = -1;
 
@@ -12,7 +15,7 @@ function displays() { return screen.getAllDisplays(); }
 // Prefer the wide studio screen (2304x960 ≈ 2.4:1), then any secondary screen, then the main one.
 function pickDisplay() {
   const all = displays(), prim = screen.getPrimaryDisplay();
-  const wide = all.find(d => d.size.width / d.size.height > 2);
+  const wide = all.find(d => HD ? Math.abs(d.size.width / d.size.height - 16 / 9) < .05 && d.id !== prim.id : d.size.width / d.size.height > 2);
   if (wide) return all.indexOf(wide);
   const other = all.find(d => d.id !== prim.id);
   return all.indexOf(other || prim);
@@ -23,7 +26,7 @@ function placeOn(i) {
   win.setFullScreen(false); win.setBounds(b); win.setFullScreen(true);
 }
 function load() {
-  win.loadURL(REMOTE, { extraHeaders: 'pragma: no-cache\ncache-control: no-cache\n' }).catch(() => win.loadFile(LOCAL));
+  win.loadURL(REMOTE, { extraHeaders: 'pragma: no-cache\ncache-control: no-cache\n' }).catch(() => win.loadFile(LOCAL, HD ? { query: { size: '1080' } } : {}));
 }
 
 app.whenReady().then(() => {
@@ -36,7 +39,7 @@ app.whenReady().then(() => {
   placeOn(pickDisplay());
   // No internet → fall back to the copy bundled in the app (shows the last content cached on this PC).
   win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => {
-    if (isMain && !String(url).startsWith('file:')) win.loadFile(LOCAL);
+    if (isMain && !String(url).startsWith('file:')) win.loadFile(LOCAL, HD ? { query: { size: '1080' } } : {});
   });
   win.webContents.on('did-finish-load', () => win.webContents.insertCSS('html,body,*{cursor:none!important}'));
   win.webContents.on('before-input-event', (e, inp) => {

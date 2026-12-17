@@ -29,7 +29,7 @@ jobs:
       - name: Publish exe to branch exe-build
         shell: bash
         run: |
-          mkdir out && cp desktop/dist/BNTV-Harvest.exe out/
+          mkdir out && cp desktop/dist/BNTV-Harvest.exe out/ && cp desktop/dist/BNTV-Harvest.exe out/BNTV-Harvest-1080.exe
           cd out && git init -q -b exe-build
           git -c user.name=ci -c user.email=ci@users.noreply.github.com add . 
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "exe ${GITHUB_SHA}"
