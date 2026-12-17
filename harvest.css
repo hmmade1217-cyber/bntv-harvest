@@ -119,6 +119,9 @@
 /* 1920x1080 version: same design on a 2304x1296 canvas (scaled ×0.8333), content re-centred */
 .hv.tall{height:1296px;--dy:168px}
 
+/* editor preview: no entrance animations, so elements can be moved */
+.hv.pv *,.hv.pv{animation-duration:0s!important;animation-delay:0s!important}
+
 /* ---- transitions ---- */
 .tx{position:absolute;left:0;top:0;height:100%;overflow:hidden;z-index:8;pointer-events:none}
 .tx i{position:absolute;display:block;will-change:transform}

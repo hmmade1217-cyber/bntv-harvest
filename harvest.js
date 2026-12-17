@@ -29,18 +29,21 @@ function stretch(w,c){if(!c)return w;let at=-1;for(let i=w.length-1;i>=2;i--){if
   if(at<0)return w;return w.slice(0,at)+'ـ'.repeat(c)+w.slice(at)}
 function kash(n){const ks=[...n.querySelectorAll('.side .kw')];if(!ks.length)return;const T=297;
   ks.forEach(el=>{const w=el.dataset.w;let c=0;el.textContent=w;
-    while(c<24&&el.getBoundingClientRect().width/(el.closest('.hv').getBoundingClientRect().width/2304)<T-3){c++;el.textContent=stretch(w,c)}
-    const sc=el.closest('.hv').getBoundingClientRect().width/2304;if(c&&el.getBoundingClientRect().width/sc>T+3)el.textContent=stretch(w,c-1)})}
+    while(c<24&&el.offsetWidth<T-3){c++;el.textContent=stretch(w,c)}
+    if(c&&el.offsetWidth>T+3)el.textContent=stretch(w,c-1)})}
+/* per-slide position/size of elements: sl.pos = {key:{x,y,s}} in stage px */
+function applyPos(el,p){if(!el)return;el.style.translate=p&&(p.x||p.y)?`${Math.round(p.x||0)}px ${Math.round(p.y||0)}px`:'';el.style.scale=p&&p.s&&p.s!==1?String(p.s):''}
+function applyAll(root,view,sl){const pos=(sl&&sl.pos)||{};if(view)view.querySelectorAll('[data-k]').forEach(el=>applyPos(el,pos[el.dataset.k]));applyPos(root.querySelector('.bn'),sl?pos.bn:null)}
 function mount(host,opts){
   opts=opts||{};
-  const H=opts.h||(/[?&]size=1080\b/.test(location.search)?1296:960);const st=document.createElement('div');st.className='hv'+(H>960?' tall':'');st.innerHTML='<div class="bn"></div><div class="view"></div>';host.appendChild(st);
+  const H=opts.h||(/[?&]size=1080\b/.test(location.search)?1296:960);const st=document.createElement('div');st.className='hv'+(H>960?' tall':'')+(opts.preview?' pv':'');st.innerHTML='<div class="bn"></div><div class="view"></div>';host.appendChild(st);
   const view=()=>st.querySelector('.view');
   let D={title:'حصاد العام 2026',sections:[]},S={v:'open',si:0,k:0},done={};
   function fit(){const k=Math.min(host.clientWidth/2304,host.clientHeight/H)||1;st.style.transform=`translate(-50%,-50%) scale(${k})`}
   const ro=new ResizeObserver(fit);ro.observe(host);fit();
   const slides=i=>(sec(D,i).slides||[]);
   const visible=()=>DEF.map((_,i)=>i).filter(i=>sec(D,i).on!==false);
-  function swap(html,cls){st.dataset.v=cls.split(' ')[0];st.querySelectorAll('.view:not(.out)').forEach(v=>{v.classList.add('out');setTimeout(()=>v.remove(),340)});const n=document.createElement('div');n.className='view '+cls;n.innerHTML=html;st.appendChild(n);return n}
+  function swap(html,cls){st.dataset.v=cls.split(' ')[0];if(cls.indexOf('v-slide')<0)applyAll(st,null,null);st.querySelectorAll('.view:not(.out)').forEach(v=>{v.classList.add('out');setTimeout(()=>v.remove(),340)});const n=document.createElement('div');n.className='view '+cls;n.innerHTML=html;st.appendChild(n);return n}
   /* opening */
   function renderOpen(){swap(`<div class="story"></div><div class="sub">${esc(D.title||'حصاد العام 2026')}</div>${strip6()}`,'v-open')}
   /* home */
@@ -56,24 +59,24 @@ function mount(host,opts){
   function slideHTML(s,sl,i,k,n){
     let body='';
     if(sl.type==='headline'){
-      body=`<div class="cz t-headline"><div class="hl a d1"><div class="plate"><h2>${esc(sl.title)}</h2></div>${sl.body?`<p class="bd">${esc(sl.body)}</p>`:''}</div>
-        ${sl.img?`<div class="arch a d2"><div class="im" style="background-image:url('${sl.img}')"></div></div>`:''}</div>`}
+      body=`<div class="cz t-headline"><div class="hl a d1" data-k="hl"><div class="plate"><h2>${esc(sl.title)}</h2></div>${sl.body?`<p class="bd">${esc(sl.body)}</p>`:''}</div>
+        ${sl.img?`<div class="arch a d2" data-k="arch"><div class="im" style="background-image:url('${sl.img}')"></div></div>`:''}</div>`}
     if(sl.type==='number'){
-      body=`<div class="cz t-number"><div class="nb">${sl.title?`<div class="plate a d1"><h2>${esc(sl.title)}</h2></div>`:''}<div class="big a d2"><span class="n" data-to="${+sl.value||0}" data-d="${+sl.decimals||0}">${fmt(0,+sl.decimals||0)}</span>${sl.unit?`<span class="u">${esc(sl.unit)}</span>`:''}</div></div></div>`}
+      body=`<div class="cz t-number"><div class="nb" data-k="nb">${sl.title?`<div class="plate a d1"><h2>${esc(sl.title)}</h2></div>`:''}<div class="big a d2"><span class="n" data-to="${+sl.value||0}" data-d="${+sl.decimals||0}">${fmt(0,+sl.decimals||0)}</span>${sl.unit?`<span class="u">${esc(sl.unit)}</span>`:''}</div></div></div>`}
     if(sl.type==='map'){const pins=sl.pins||[];
-      body=`<div class="cz t-map"><div class="mt a d1"><div class="plate"><h2>${esc(sl.title)}</h2></div></div>
-        <div class="mp a d2"><img src="img/libya.png" alt="">${pins.map((p,j)=>{const x=(p.x*1000-MAPB[0])/MAPB[2]*100,y=(p.y*900-MAPB[1])/MAPB[3]*100;
+      body=`<div class="cz t-map"><div class="mt a d1" data-k="mt"><div class="plate"><h2>${esc(sl.title)}</h2></div></div>
+        <div class="mp a d2" data-k="mp"><img src="img/libya.png" alt="">${pins.map((p,j)=>{const x=(p.x*1000-MAPB[0])/MAPB[2]*100,y=(p.y*900-MAPB[1])/MAPB[3]*100;
           return `<div class="pin" style="left:${x}%;top:${y}%;animation-delay:${.7+j*.18}s"><span class="rg"></span><span class="rg r2"></span><span class="u1"></span><span class="u2"></span>${p.n?`<span class="lb">${esc(p.n)}</span>`:''}</div>`}).join('')}</div></div>`}
     if(sl.type==='cards'){const it=(sl.items||[]).slice(0,3);
-      body=`<div class="cz t-cards"><div class="cw">${it.length?`<div class="row">${it.map((c,j)=>{const ci=(c.color!=null?c.color:j)%CARDC.length,cc=CARDC[ci],bd=ci===1?'#FE2132':'#FF6038';return `<div class="card a d${j+1}" style="--c:${cc[0]};--t:${cc[1]};--bd:${bd}"><span class="no">0${j+1}</span><b>${esc(c.title)}</b>${c.desc?`<span>${esc(c.desc)}</span>`:''}</div>`}).join('')}</div>`:''}
-        ${sl.barLabel||sl.barPct?`<div class="bar a d4"><div class="bh"><b>${esc(sl.barLabel||'')}</b><span>%${+sl.barPct||0}</span></div><div class="tr"><i style="width:${Math.max(0,Math.min(100,+sl.barPct||0))}%"></i></div></div>`:''}</div></div>`}
+      body=`<div class="cz t-cards"><div class="cw">${it.length?`<div class="row" data-k="row">${it.map((c,j)=>{const ci=(c.color!=null?c.color:j)%CARDC.length,cc=CARDC[ci],bd=ci===1?'#FE2132':'#FF6038';return `<div class="card a d${j+1}" style="--c:${cc[0]};--t:${cc[1]};--bd:${bd}"><span class="no">0${j+1}</span><b>${esc(c.title)}</b>${c.desc?`<span>${esc(c.desc)}</span>`:''}</div>`}).join('')}</div>`:''}
+        ${sl.barLabel||sl.barPct?`<div class="bar a d4" data-k="bar"><div class="bh"><b>${esc(sl.barLabel||'')}</b><span>%${+sl.barPct||0}</span></div><div class="tr"><i style="width:${Math.max(0,Math.min(100,+sl.barPct||0))}%"></i></div></div>`:''}</div></div>`}
     const st=sl.strip?`<span class="kc">${esc(sl.strip)}</span>`:'<span class="kw" data-w="الحصاد">الحصاد</span><br><span class="kw" data-w="'+esc(s.name)+'">'+esc(s.name)+'</span>';
-    return `<div class="side"><div class="yr"><i></i><span>${esc(D.title||'حصاد العام 2026')}</span></div><div class="tt">${st}</div><div class="ico">${ICONS[s.icon]||''}</div><div class="dots"><i></i><b></b></div></div>${body}`;
+    return `<div class="side" data-k="side"><div class="yr"><i></i><span>${esc(D.title||'حصاد العام 2026')}</span></div><div class="tt">${st}</div><div class="ico">${ICONS[s.icon]||''}</div><div class="dots"><i></i><b></b></div></div>${body}`;
   }
   function renderSlide(cont){
     const i=S.si,k=S.k,s=sec(D,i),list=slides(i),sl=list[k];if(!sl)return home();
     const n=swap(slideHTML(s,sl,i,k,list.length),'v-slide pl-'+(sl.side||'left')+(cont?' cont':''));
-    n.style.setProperty('--sc',s.color);n.style.setProperty('--sct',s.ink);const df=DEF[i]||{};n.style.setProperty('--sl',df.light||s.color);n.style.setProperty('--acc',df.acc||s.color);n.style.setProperty('--dot',df.dot||'#FE2132');n.style.setProperty('--icbg',df.icbg||'rgba(0,0,0,.2)');kash(n);document.fonts&&document.fonts.ready.then(()=>kash(n));
+    n.style.setProperty('--sc',s.color);n.style.setProperty('--sct',s.ink);const df=DEF[i]||{};n.style.setProperty('--sl',df.light||s.color);n.style.setProperty('--acc',df.acc||s.color);n.style.setProperty('--dot',df.dot||'#FE2132');n.style.setProperty('--icbg',df.icbg||'rgba(0,0,0,.2)');kash(n);document.fonts&&document.fonts.ready.then(()=>kash(n));applyAll(st,n,sl);
     const num=n.querySelector('.n[data-to]');if(num){const to=+num.dataset.to,d=+num.dataset.d;let t0=performance.now()+300;const f=t=>{if(!num.isConnected)return;if(num.closest('.hold')){t0=t+300;return requestAnimationFrame(f)}const q=Math.max(0,Math.min(1,(t-t0)/1700)),e=1-Math.pow(1-q,3);num.textContent=fmt(to*e,d);if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
   }
   /* ---- transitions between stories: wipe / arch / stripes, in rotation ---- */
@@ -106,7 +109,7 @@ function mount(host,opts){
   /* input */
   let x0=0,y0=0;
   st.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY});
-  st.addEventListener('pointerup',e=>{const k=st.getBoundingClientRect().width/2304||1;const dx=(e.clientX-x0)/k,dy=(e.clientY-y0)/k;
+  st.addEventListener('pointerup',e=>{if(opts.edit)return;const k=st.getBoundingClientRect().width/2304||1;const dx=(e.clientX-x0)/k,dy=(e.clientY-y0)/k;
     if(Math.abs(dx)>110&&Math.abs(dx)>Math.abs(dy)*1.3){return dx>0?next():prev()}
     if(Math.hypot(dx,dy)>25)return;
     if(S.v==='open')return home();
@@ -118,5 +121,5 @@ function mount(host,opts){
   render();
   return {set,next,prev,home,open,show,nth,root:st,state:()=>Object.assign({},S),destroy(){ro.disconnect();st.remove()}};
 }
-window.BNHarvest={TALL:/[?&]size=1080\b/.test(location.search),mount,DEF,ICONS,CARDC};
+window.BNHarvest={applyPos,TALL:/[?&]size=1080\b/.test(location.search),mount,DEF,ICONS,CARDC};
 })();

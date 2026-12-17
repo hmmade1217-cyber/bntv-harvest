@@ -83,3 +83,10 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mu
 .seg2 button.on{background:var(--red);border-color:transparent;color:#fff}
 .item{border:1px solid var(--ln);border-radius:14px;padding:10px;background:var(--bg3);display:flex;flex-direction:column;gap:8px}
 @media(max-width:700px){.chips{grid-template-columns:repeat(3,1fr)}}
+
+#selbox{position:absolute;display:none;outline:2px dashed #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none;z-index:9}
+#selbox i{position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:6px;background:#fff;border:3px solid #FE2132;pointer-events:auto;cursor:nwse-resize;touch-action:none}
+.prev .hv [data-k],.prev .hv .bn{cursor:move}
+.prev{touch-action:none}
+.edbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;min-height:40px}
+.edbar b{font-weight:700}.edbar span{opacity:.8}
