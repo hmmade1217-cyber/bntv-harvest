@@ -5,24 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#2A1019">
 <title>القصة الكاملة — حصاد العام 2026</title>
-<link rel="stylesheet" href="harvest.css?v=1797510257">
+<link rel="stylesheet" href="harvest.css?v=1797510592">
 <style>html,body{margin:0;height:100%;background:#12070b;overflow:hidden}#host{position:fixed;inset:0}</style>
 </head>
 <body>
 <div id="host"></div>
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=1797510257"></script>
+<script src="firebase-config.js?v=1797510592"></script>
 <script src="map-data.js"></script>
-<script src="core.js?v=1797510257"></script>
-<script src="harvest.js?v=1797510257"></script>
+<script src="core.js?v=1797510592"></script>
+<script src="demo.js?v=1797510592"></script>
+<script src="harvest.js?v=1797510592"></script>
 <script>
 /* شاشة العرض — للعرض فقط. المحتوى يأتي من موقع التحرير عند «نشر إلى الشاشة». */
 (async function(){
   const {KV,Cloud}=BNCore;
   const H=BNHarvest.mount(document.getElementById('host'));
   await KV.open();
-  let ver=0;const c=await KV.get('harvest-published');if(c&&c.data){ver=c.version;H.set(c.data)}
+  let ver=0;const c=await KV.get('harvest-published');if(c&&c.data){ver=c.version;H.set(c.data)}else if(window.BNHarvestDemo)H.set(BNHarvestDemo());
   if(Cloud.init(false)){
     Cloud.db.collection('harvest').doc('published').onSnapshot(async sn=>{if(!sn.exists)return;const d=sn.data();if(!d.version||d.version<=ver)return;
       try{const data=await Cloud.fromCloud(JSON.parse(d.json));ver=d.version;await KV.set('harvest-published',{version:ver,data});H.set(data)}catch(e){}},()=>{});

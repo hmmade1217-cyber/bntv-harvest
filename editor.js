@@ -28,8 +28,8 @@ async function push(){if(!user||!dirty)return;dirty=false;
   try{setSt('⏳ جارٍ الحفظ…');const c=await Cloud.toCloud(D);await Cloud.db.collection('harvest_drafts').doc('main').set({json:JSON.stringify(c),updated:Date.now()});setSt('✓ محفوظ')}
   catch(e){dirty=true;setSt('⚠ تعذّر الحفظ — إعادة المحاولة…');clearTimeout(saveT);saveT=setTimeout(push,5000)}}
 async function load(){setSt('⏳ جارٍ التحميل…');
-  try{const sn=await Cloud.db.collection('harvest_drafts').doc('main').get();D=sn.exists?await Cloud.fromCloud(JSON.parse(sn.data().json)):blank();
-    D.sections=DEF.map((s,i)=>Object.assign({key:s.key,name:s.name,on:true,slides:[]},(D.sections||[])[i]||{}));setSt('✓ متصل')}
+  try{const sn=await Cloud.db.collection('harvest_drafts').doc('main').get();D=sn.exists?await Cloud.fromCloud(JSON.parse(sn.data().json)):(window.BNHarvestDemo?BNHarvestDemo():blank());if(!sn.exists)dirty=true;
+    D.sections=DEF.map((s,i)=>Object.assign({key:s.key,name:s.name,on:true,slides:[]},(D.sections||[])[i]||{}));setSt('✓ متصل');if(dirty)touch()}
   catch(e){D=D||blank();setSt('⚠ تعذّر الاتصال');toast('تعذّر التحميل: '+(e.message||e),5000)}
   render()}
 async function publish(){const n=D.sections.reduce((a,s)=>a+(s.on!==false?s.slides.length:0),0);if(!n)return toast('أضف شريحة واحدة على الأقل');
@@ -79,7 +79,7 @@ function render(){
     <div class="sec"><h2>الملفات</h2><div class="chips">${DEF.map((x,i)=>{const s=D.sections[i];return `<button class="${i===cur?'on':''}" style="--c:${x.color};--t:${x.ink}" data-a="sec" data-i="${i}"><small>الحصاد</small>${esc(s.name||x.name)}<small>${s.slides.length} ${s.on===false?'· مخفي':''}</small></button>`}).join('')}</div></div>
     <div class="lay">
       <div class="sec stick"><h2>المعاينة — كما ستظهر على الشاشة</h2><div class="prev"><div class="hostp" id="pv"></div></div>
-        <div class="row" style="margin-top:10px"><button class="btn" data-a="full">⛶ معاينة كاملة من البداية</button></div></div>
+        <div class="row" style="margin-top:10px"><button class="btn" data-a="full">⛶ معاينة كاملة من البداية</button><button class="btn" data-a="demo">🧪 محتوى تجريبي</button><button class="btn dn" data-a="clear">مسح الكل</button></div></div>
       <div class="sec"><h2 style="color:${d.color}">الحصاد ${esc(S.name)}</h2>
         <div class="box" style="margin-bottom:10px"><div class="g2"><label class="f">اسم الملف<input data-sname value="${esc(S.name)}"></label>
           <label class="f">على الشاشة<div class="seg2"><button class="${S.on!==false?'on':''}" data-a="on" data-v="1">ظاهر</button><button class="${S.on===false?'on':''}" data-a="on" data-v="0">مخفي</button></div></label></div></div>
@@ -110,6 +110,8 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!
   if(a==='logout'){if(await ask('تسجيل الخروج؟'))Cloud.auth.signOut();return}
   if(a==='publish')return publish();
   if(a==='full')return openFull();
+  if(a==='demo'){if(!await ask('استبدال المسودة الحالية بالمحتوى التجريبي؟','استبدال'))return;D=BNHarvestDemo();openId=null;touch();return render()}
+  if(a==='clear'){if(!await ask('مسح كل الشرائح من المسودة؟ (لا يتغير ما على الشاشة حتى تنشر)','مسح'))return;D=blank();openId=null;touch();return render()}
   if(a==='sec'){cur=+b.dataset.i;openId=null;return render()}
   if(a==='on'){S.on=b.dataset.v==='1';touch();return render()}
   if(a==='tog'){openId=openId===b.dataset.id?null:b.dataset.id;render();const el=$('#cd-'+b.dataset.id);el&&el.scrollIntoView({block:'start',behavior:'smooth'});return}
