@@ -1,0 +1,21 @@
+{
+  "name": "bntv-harvest-display",
+  "productName": "القصة الكاملة - شاشة العرض",
+  "version": "1.0.0",
+  "description": "BNTV Harvest 2026 studio display",
+  "main": "main.js",
+  "author": "BNTV",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "ly.bntv.harvest",
+    "productName": "BNTV-Harvest",
+    "files": ["main.js", "site/**/*"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": { "target": [{ "target": "portable", "arch": ["x64"] }], "icon": "build/icon.png" },
+    "portable": { "artifactName": "BNTV-Harvest.exe" }
+  }
+}
