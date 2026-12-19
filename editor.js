@@ -39,7 +39,46 @@ async function publish(){const n=D.sections.reduce((a,s)=>a+(s.on!==false?s.slid
   catch(e){toast('تعذّر النشر: '+(e.message||e),5000)}}
 /* ---------- preview ---------- */
 let pT=null;
+/* ---------- design panel: colours, sizes, background (whole screen) ---------- */
+let dzOpen=false;
+const KL={hl:'عنوان الخبر',bd:'نص الخبر',nt:'عنوان الرقم',n:'الرقم الكبير',u:'وحدة الرقم',mt:'عنوان الخريطة',pin:'أسماء المدن على الخريطة',ct:'عنوان البطاقة',cd:'وصف البطاقة',cn:'رقم البطاقة',bl:'عنوان شريط النسبة',bp:'رقم النسبة %',st:'عنوان الشريط الجانبي',yr:'سطر «حصاد العام»',ht:'عنوان الشاشة الرئيسية',tile:'أسماء مربعات الرئيسية',sub:'عنوان الافتتاحية'};
+const VL={'--bg':'لون الخلفية','--plate':'لون الألواح خلف العناوين','--tab':'الشريط الأحمر فوق الألواح','--txt':'لون النصوص','--logo':'لون شعار «القصة الكاملة»','--pinb':'لون الدبوس على الخريطة','--pintxt':'لون أسماء المدن'};
+const SL={color:'اللون الأساسي (الشريط والمربع)',ink:'لون النص على الشريط',light:'اللون الفاتح (الحواف والخط)',acc:'لون إطار الصورة والخريطة والنسبة',icbg:'خلفية الأيقونة',dot:'النقطة الصغيرة'};
+const CL={bg:'لون البطاقة',ink:'لون النص',badge:'خلفية الرقم',btxt:'لون الرقم'};
+const TH=()=>{D.theme=D.theme||{};return D.theme};
+const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:(/^#[0-9a-f]{3}$/i.test(v||'')?'#'+v.slice(1).split('').map(c=>c+c).join(''):'#ffffff');
+const cf=(lab,attr,val)=>`<label class="cf"><input type="color" ${attr} value="${hex(val)}"><span>${lab}</span></label>`;
+function designPanel(){const t=D.theme||{},tv=t.vars||{},d=DEF[cur],ss=Object.assign({},d,(t.sec||{})[d.key]||{});
+  return `<details class="sec dz" ${dzOpen?'open':''}><summary><h2 style="display:inline">🎨 التصميم — الألوان والأحجام والخلفية</h2><small> (يطبَّق على الشاشة كلها)</small></summary>
+  <div class="box"><h3>ألوان عامة</h3><div class="cfs">${Object.keys(BNHarvest.THV).map(k=>cf(VL[k],`data-tv="${k}"`,tv[k]||BNHarvest.THV[k])).join('')}</div>
+    <h3>صورة الخلفية</h3><div class="row"><div class="th" style="width:120px;height:50px;border-radius:8px;background:${t.bgimg==='none'?'#222':t.bgimg?`url('${t.bgimg}') center/cover`:"url('img/bg.jpg') center/cover"}"></div>
+      <button class="btn sm" data-d="bgimg">🖼 تغيير الصورة</button><button class="btn sm" data-d="bgnone">بلا صورة</button><button class="btn sm" data-d="bgdef">↺ الأصلية</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm dn" data-d="rvars">↺ إرجاع الألوان العامة</button></div></div>
+  <div class="box"><h3 style="color:${ss.color}">ألوان ملف «${esc(D.sections[cur].name||d.name)}» <small>(اختر ملفاً آخر من الأعلى لتغيير ألوانه)</small></h3>
+    <div class="cfs">${Object.keys(SL).map(k=>cf(SL[k],`data-ts="${k}"`,ss[k])).join('')}</div>
+    <div class="row" style="margin-top:8px"><button class="btn sm dn" data-d="rsec">↺ إرجاع ألوان هذا الملف</button></div></div>
+  <div class="box"><h3>ألوان البطاقات</h3>${CARDC.map((_,i)=>{const c=BNHarvest.cardC(D,i);return `<div class="cfs crd"><b style="background:${c.bg};color:${c.ink}">${i+1}</b>${Object.keys(CL).map(k=>cf(CL[k],`data-tc="${i}.${k}"`,c[k])).join('')}</div>`}).join('')}
+    <div class="row" style="margin-top:8px"><button class="btn sm dn" data-d="rcards">↺ إرجاع ألوان البطاقات</button></div></div>
+  <div class="box"><h3>أحجام الخطوط</h3><div class="ks">${BNHarvest.THK.map(k=>{const v=Math.round(((t.k||{})[k]||1)*100);return `<label class="kf"><span>${KL[k]}</span><input type="range" min="50" max="200" step="5" data-tk="${k}" value="${v}"><output>${v}%</output></label>`}).join('')}</div>
+    <div class="row" style="margin-top:8px"><button class="btn sm dn" data-d="rk">↺ إرجاع الأحجام</button></div></div>
+  <div class="row"><button class="btn dn" data-d="rall">↺ إرجاع التصميم الأصلي كله</button></div></details>`}
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('dz'))dzOpen=e.target.open},true);
+document.addEventListener('input',e=>{const t=e.target;if(!D)return;let hit=true;
+  if(t.dataset.tv){const T=TH();T.vars=T.vars||{};T.vars[t.dataset.tv]=t.value}
+  else if(t.dataset.ts){const T=TH();T.sec=T.sec||{};const k=DEF[cur].key;T.sec[k]=T.sec[k]||{};T.sec[k][t.dataset.ts]=t.value}
+  else if(t.dataset.tc){const [i,k]=t.dataset.tc.split('.');const T=TH();T.cards=T.cards||{};T.cards[i]=T.cards[i]||{};T.cards[i][k]=t.value}
+  else if(t.dataset.tk){const T=TH();T.k=T.k||{};T.k[t.dataset.tk]=(+t.value)/100;const o=t.nextElementSibling;if(o)o.textContent=t.value+'%'}
+  else hit=false;
+  if(hit){if(pv)BNHarvest.applyTheme(pv.root,D);touch()}},true);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-d]');if(!b||!D)return;const a=b.dataset.d,T=TH();
+  if(a==='bgimg'){const v=await pickImage();if(!v)return;T.bgimg=v}
+  if(a==='bgnone')T.bgimg='none';if(a==='bgdef')delete T.bgimg;
+  if(a==='rvars')delete T.vars;if(a==='rsec'&&T.sec)delete T.sec[DEF[cur].key];if(a==='rcards')delete T.cards;if(a==='rk')delete T.k;
+  if(a==='rall'){if(!await ask('إرجاع كل الألوان والأحجام والخلفية إلى التصميم الأصلي؟','إرجاع'))return;D.theme={}}
+  touch();render()});
+
 /* ---------- move / resize elements on the preview (per slide) ---------- */
+const EV={hl:[['--txt','النص'],['--plate','اللوح'],['--tab','الشريط الأحمر']],arch:[['--acc','الإطار']],nb:[['--ncol','الرقم'],['--txt','العنوان'],['--plate','اللوح'],['--tab','الشريط الأحمر']],mt:[['--txt','النص'],['--plate','اللوح'],['--tab','الشريط الأحمر']],mp:[['--acc','الحدود والملصقات'],['--pinb','الدبوس'],['--pintxt','أسماء المدن']],bar:[['--plate','اللوح'],['--txt','النص'],['--acc','التعبئة'],['--track','المسار']],side:[['--sc','الشريط'],['--sct','النص'],['--sl','الفاتح'],['--icbg','خلفية الأيقونة'],['--dot','النقطة']],bn:[['--logo','الشعار']],head:[['--logo','الشعار'],['--txt','النص']],tile:[['--c','المربع'],['--t','النص']]};
 const ELN={head:'الشعار والعنوان',bn:'الشعار',side:'الشريط الجانبي',hl:'العنوان والنص',arch:'الصورة',nb:'الرقم وعنوانه',mt:'عنوان الخريطة',mp:'الخريطة',row:'البطاقات',bar:'شريط النسبة'};
 let selK=null;
 const curSlide=()=>{if(!D)return null;const sl=SEC().slides.find(s=>s.id===openId);if(sl)return sl;D.homeLayout=D.homeLayout||{};return D.homeLayout};
@@ -53,7 +92,7 @@ function drawSel(){const box=$('#selbox'),bar=$('#edbar');if(!box||!bar)return;c
     const L=Math.max(0,r.left-pr.left),T=Math.max(0,r.top-pr.top),R=Math.min(pr.width,r.right-pr.left),B=Math.min(pr.height,r.bottom-pr.top);box.style.left=L+'px';box.style.top=T+'px';box.style.width=Math.max(0,R-L)+'px';box.style.height=Math.max(0,B-T)+'px'}else box.style.display='none';
   const p=selK&&posOf(selK),moved=sl.pos&&Object.keys(sl.pos).length;
   const nm=k=>ELN[k]||(k.indexOf('t-')===0?'مربع '+((DEF.find(d=>'t-'+d.key===k)||{}).name||''):k);
-  bar.innerHTML=selK&&el?`<b>✥ ${nm(selK)}</b><span>${Math.round(((p&&p.s)||1)*100)}%</span><button class="btn sm" data-e="sm">−</button><button class="btn sm" data-e="lg">+</button><button class="btn sm" data-e="rs">↺ إرجاع العنصر</button>${moved?'<button class="btn sm dn" data-e="all">↺ إرجاع كل العناصر</button>':''}`
+  bar.innerHTML=selK&&el?`<b>✥ ${nm(selK)}</b><span>${Math.round(((p&&p.s)||1)*100)}%</span><button class="btn sm" data-e="sm">−</button><button class="btn sm" data-e="lg">+</button><button class="btn sm" data-e="rs">↺ إرجاع العنصر</button>${(EV[selK.indexOf('t-')===0?'tile':selK]||[]).map(([v,l])=>{const cs=getComputedStyle(el).getPropertyValue(v).trim();const cur=(p&&p.v&&p.v[v])||cs;return `<label class="cf sm"><input type="color" data-ev="${v}" value="${hex(cur)}"><span>${l}</span></label>`}).join('')}${selK==='row'?'<span class="hint">ألوان البطاقات من قائمة الشريحة أو من «🎨 التصميم»</span>':''}${moved?'<button class="btn sm dn" data-e="all">↺ إرجاع كل العناصر</button>':''}`
     :`<span class="hint">✥ ${onHome()?'أنت تعدّل الشاشة الرئيسية — ':''}اسحب أي عنصر في المعاينة لتحريكه، واسحب المربع في زاويته لتكبيره أو تصغيره.${onHome()?' لتعديل خبر افتح شريحته من القائمة.':''}</span>${moved?'<button class="btn sm dn" data-e="all">↺ إرجاع كل العناصر</button>':''}`}
 function setPos(k,p){BNHarvest.applyPos(elOf(k),p);drawSel()}
 function saveOnly(){dirty=true;setSt('✎ تعديلات غير محفوظة');clearTimeout(saveT);saveT=setTimeout(push,1500)}
@@ -71,8 +110,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b
   if(a==='all'){sl.pos={};selK=null;if(onHome())D.homeLayout={pos:{}};saveOnly();refreshPreview();return drawSel()}
   if(!selK)return;const p=posOf(selK,true);
   if(a==='sm')p.s=Math.max(.3,Math.round((p.s-.05)*100)/100);if(a==='lg')p.s=Math.min(3,Math.round((p.s+.05)*100)/100);
-  if(a==='rs'){delete sl.pos[selK];setPos(selK,null)}else setPos(selK,p);saveOnly()});
+  if(a==='rs'){delete sl.pos[selK];setPos(selK,null);refreshPreview()}else setPos(selK,p);saveOnly()});
 addEventListener('resize',()=>drawSel());
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.ev||!selK)return;const p=posOf(selK,true);p.v=p.v||{};p.v[t.dataset.ev]=t.value;BNHarvest.applyPos(elOf(selK),p);saveOnly()},true);
 function refreshPreview(){clearTimeout(pT);pT=setTimeout(()=>{if(!pv)return;pv.set(D);const i=SEC().slides.findIndex(s=>s.id===openId);if(i>=0&&SEC().on!==false)pv.show(cur,i);else pv.home();setTimeout(drawSel,60)},400)}
 function mountPreview(){setTimeout(drawSel,80);const h=$('#pv');if(!h)return;if(BNHarvest.TALL)h.parentNode.style.aspectRatio='1920/1080';if(pv){pv.destroy();pv=null}pv=BNHarvest.mount(h,{preview:true,edit:true});pv.set(D);const i=SEC().slides.findIndex(s=>s.id===openId);if(i>=0)pv.show(cur,i);else pv.home()}
 function openFull(){const d=document.createElement('div');d.className='full';d.innerHTML='<div class="hostp"></div><button class="btn pri xx">✕ إغلاق المعاينة</button>';document.body.appendChild(d);
@@ -91,7 +131,7 @@ function body(s,i){const p=`slides.${i}`;let h='';
     <select data-city="${i}"><option value="">＋ إضافة مدينة…</option>${M.cities.map(c=>`<option>${c.n}</option>`).join('')}</select>
     <div class="mapb" data-map="${i}"><svg viewBox="0 0 ${M.w} ${M.h}"><path class="ly" d="${M.libya}"/></svg>${(s.pins||[]).map((q,j)=>`<div class="pn" data-pin="${j}" style="left:${q.x*100}%;top:${q.y*100}%;--c:${DEF[cur].color}"><i></i>${q.n?`<span>${esc(q.n)}</span>`:''}</div>`).join('')}</div>
     ${(s.pins||[]).map((q,j)=>`<div class="item"><div class="row"><input data-k="${p}.pins.${j}.n" value="${esc(q.n)}" placeholder="اسم المكان" style="flex:1"><button class="btn sm dn" data-a="pindel" data-i="${i}" data-j="${j}">✕</button></div></div>`).join('')}`;
-  if(s.type==='cards')h=`${(s.items||[]).map((c,j)=>`<div class="item"><div class="row" style="justify-content:space-between"><b>بطاقة ${j+1}</b><div class="sw">${CARDC.map((cc,k)=>`<button style="width:30px;height:36px;background:${cc[0]}" class="${(c.color==null?j:c.color)===k?'on':''}" data-a="cc" data-i="${i}" data-j="${j}" data-v="${k}"></button>`).join('')}</div></div>
+  if(s.type==='cards')h=`${(s.items||[]).map((c,j)=>`<div class="item"><div class="row" style="justify-content:space-between"><b>بطاقة ${j+1}</b><div class="sw">${CARDC.map((cc,k)=>`<button style="width:30px;height:36px;background:${BNHarvest.cardC(D,k).bg}" class="${(c.color==null?j:c.color)===k?'on':''}" data-a="cc" data-i="${i}" data-j="${j}" data-v="${k}"></button>`).join('')}</div></div>
       <input data-k="${p}.items.${j}.title" value="${esc(c.title)}" placeholder="العنوان (الطرق والجسور)"><input data-k="${p}.items.${j}.desc" value="${esc(c.desc)}" placeholder="الوصف (إنجاز 1,200 كم من الطرق)"></div>`).join('')}
     <div class="row">${(s.items||[]).length<3?`<button class="btn sm" data-a="itadd" data-i="${i}">＋ بطاقة</button>`:''}${(s.items||[]).length>1?`<button class="btn sm dn" data-a="itdel" data-i="${i}">− حذف آخر بطاقة</button>`:''}</div>
     <div class="g2">${F('عنوان شريط النسبة',p+'.barLabel',{ph:'نسبة إنجاز المشاريع'})}${F('النسبة %',p+'.barPct',{num:1})}</div>`;
@@ -110,7 +150,8 @@ function render(){
   app.innerHTML=`<div class="top"><div class="in"><div class="mk"></div><div><h1>القصة الكاملة — موقع التحرير</h1><small>شاشة حصاد العام · تلفزيون بنغازي</small></div><span class="sp"></span><span class="st" id="st">${esc(status)}</span><button class="btn sm" data-a="logout">خروج</button></div></div>
   <div class="wrap">
     <div class="sec"><div class="box"><label class="f">العنوان العام<input data-title value="${esc(D.title)}"></label></div></div>
-    <div class="sec"><h2>الملفات</h2><div class="chips">${DEF.map((x,i)=>{const s=D.sections[i];return `<button class="${i===cur?'on':''}" style="--c:${x.color};--t:${x.ink}" data-a="sec" data-i="${i}"><small>الحصاد</small>${esc(s.name||x.name)}<small>${s.slides.length} ${s.on===false?'· مخفي':''}</small></button>`}).join('')}</div></div>
+    <div class="sec"><h2>الملفات</h2><div class="chips">${DEF.map((x,i)=>{const s=D.sections[i];return `<button class="${i===cur?'on':''}" style="--c:${(((D.theme||{}).sec||{})[x.key]||{}).color||x.color};--t:${(((D.theme||{}).sec||{})[x.key]||{}).ink||x.ink}" data-a="sec" data-i="${i}"><small>الحصاد</small>${esc(s.name||x.name)}<small>${s.slides.length} ${s.on===false?'· مخفي':''}</small></button>`}).join('')}</div></div>
+    ${designPanel()}
     <div class="lay">
       <div class="sec stick"><h2>المعاينة — كما ستظهر على الشاشة</h2><div class="prev"><div class="hostp" id="pv"></div><div id="selbox"><i></i></div></div>
         <div class="edbar" id="edbar"></div>
