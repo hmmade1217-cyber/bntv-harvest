@@ -30,7 +30,7 @@ function applyTheme(st,d){const t=(d&&d.theme)||{};
   Object.keys(THV).forEach(k=>st.style.setProperty(k,(t.vars&&t.vars[k])||THV[k]));
   THK.forEach(k=>{const v=t.k&&t.k[k];if(v&&v!==1)st.style.setProperty('--k-'+k,v);else st.style.removeProperty('--k-'+k)});
   st.style.setProperty('--bgimg',t.bgimg==='none'?'none':t.bgimg?`url("${t.bgimg}")`:'url(img/bg.jpg)')}
-function strip6(){return `<div class="strip6">${['#00B6D3','#FF6038','#2A1019','#00B07F','#EBECDC','#002489'].map(c=>`<i style="background:${c}"></i>`).join('')}</div>`}
+function strip6(){return `<div class="strip6" data-k="o-strip">${['#00B6D3','#FF6038','#2A1019','#00B07F','#EBECDC','#002489'].map(c=>`<i style="background:${c}"></i>`).join('')}</div>`}
 
 const NOJ='اأإآدذرزوؤءةى ';
 function stretch(w,c){if(!c)return w;let at=-1;for(let i=w.length-1;i>=2;i--){if(NOJ.indexOf(w[i-1])<0&&w[i-1]!=='ـ'&&!(w[i-1]==='ل'&&w[i-2]==='ا'&&i===2)){at=i;break}}
@@ -40,7 +40,7 @@ function kash(n){const ks=[...n.querySelectorAll('.side .kw')];if(!ks.length)ret
     while(c<24&&el.offsetWidth<T-3){c++;el.textContent=stretch(w,c)}
     if(c&&el.offsetWidth>T+3)el.textContent=stretch(w,c-1)})}
 /* per-slide position/size of elements: sl.pos = {key:{x,y,s}} in stage px */
-function applyPos(el,p){if(!el)return;(el.dataset.vars||'').split(',').filter(Boolean).forEach(v=>el.style.removeProperty(v));const vv=(p&&p.v)||{};Object.keys(vv).forEach(v=>vv[v]&&el.style.setProperty(v,vv[v]));el.dataset.vars=Object.keys(vv).join(',');el.style.translate=p&&(p.x||p.y)?`${Math.round(p.x||0)}px ${Math.round(p.y||0)}px`:'';el.style.scale=p&&p.s&&p.s!==1?String(p.s):'';if(el.classList.contains('tile'))el.style.zIndex=p?'2':''}
+function applyPos(el,p){if(!el)return;el.style.display=p&&p.hide?'none':'';(el.dataset.vars||'').split(',').filter(Boolean).forEach(v=>el.style.removeProperty(v));const vv=(p&&p.v)||{};Object.keys(vv).forEach(v=>vv[v]&&el.style.setProperty(v,vv[v]));el.dataset.vars=Object.keys(vv).join(',');el.style.translate=p&&(p.x||p.y)?`${Math.round(p.x||0)}px ${Math.round(p.y||0)}px`:'';el.style.scale=p&&p.s&&p.s!==1?String(p.s):'';if(el.classList.contains('tile'))el.style.zIndex=p?'2':''}
 function applyAll(root,view,sl){const pos=(sl&&sl.pos)||{};if(view)view.querySelectorAll('[data-k]').forEach(el=>applyPos(el,pos[el.dataset.k]));applyPos(root.querySelector('.bn'),sl?pos.bn:null)}
 function mount(host,opts){
   opts=opts||{};
@@ -53,7 +53,7 @@ function mount(host,opts){
   const visible=()=>DEF.map((_,i)=>i).filter(i=>sec(D,i).on!==false);
   function swap(html,cls){st.dataset.v=cls.split(' ')[0];if(cls.indexOf('v-slide')<0)applyAll(st,null,null);st.querySelectorAll('.view:not(.out)').forEach(v=>{v.classList.add('out');setTimeout(()=>v.remove(),340)});const n=document.createElement('div');n.className='view '+cls;n.innerHTML=html;st.appendChild(n);return n}
   /* opening */
-  function renderOpen(){swap(`<div class="story"></div><div class="sub">${esc(D.title||'حصاد العام 2026')}</div>${strip6()}`,'v-open')}
+  function renderOpen(){const n=swap(`<div class="story" data-k="o-story"></div><div class="sub" data-k="o-sub">${esc(D.title||'حصاد العام 2026')}</div>${strip6()}`,'v-open');applyAll(st,n,D.homeLayout||null);applyPos(st.querySelector('.bn'),null)}
   /* home */
   function renderHome(){
     const vis=visible();
@@ -124,11 +124,12 @@ function mount(host,opts){
     if(S.v==='open')return home();
     if(S.v==='home'){const t=e.target.closest('.tile[data-s]');if(t)open(+t.dataset.s);return}
     if(S.v==='slide')next()});
+  function opening(){S={v:'open',si:0,k:0};renderOpen()}
   function nth(n){const vis=visible();const i=vis[n-1];if(i==null||!slides(i).length)return;if(S.v==='slide'&&S.si===i&&S.k===0)return;open(i)}
   function set(d){D=d||D;applyTheme(st,D);if(S.v==='slide'&&!slides(S.si)[S.k])S={v:'home',si:0,k:0};render()}
   function show(i,k){S={v:'slide',si:i,k:k||0};renderSlide(false)}
   render();
-  return {set,next,prev,home,open,show,nth,root:st,state:()=>Object.assign({},S),destroy(){ro.disconnect();st.remove()}};
+  return {set,next,prev,home,open,show,nth,opening,root:st,state:()=>Object.assign({},S),destroy(){ro.disconnect();st.remove()}};
 }
 window.BNHarvest={applyPos,applyTheme,THV,THK,cardC,TALL:/[?&]size=1080\b/.test(location.search),mount,DEF,ICONS,CARDC};
 })();

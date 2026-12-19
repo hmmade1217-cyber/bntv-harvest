@@ -40,7 +40,7 @@ async function publish(){const n=D.sections.reduce((a,s)=>a+(s.on!==false?s.slid
 /* ---------- preview ---------- */
 let pT=null;
 /* ---------- design panel: colours, sizes, background (whole screen) ---------- */
-let dzOpen=false;let guideOn=(()=>{try{return localStorage.getItem('hv-guide')!=='0'}catch(e){return true}})();
+let dzOpen=false;let openMode=false;let guideOn=(()=>{try{return localStorage.getItem('hv-guide')!=='0'}catch(e){return true}})();
 const KL={hl:'عنوان الخبر',bd:'نص الخبر',nt:'عنوان الرقم',n:'الرقم الكبير',u:'وحدة الرقم',mt:'عنوان الخريطة',pin:'أسماء المدن على الخريطة',ct:'عنوان البطاقة',cd:'وصف البطاقة',cn:'رقم البطاقة',bl:'عنوان شريط النسبة',bp:'رقم النسبة %',st:'عنوان الشريط الجانبي',yr:'سطر «حصاد العام»',ht:'عنوان الشاشة الرئيسية',tile:'أسماء مربعات الرئيسية',sub:'عنوان الافتتاحية'};
 const VL={'--bg':'لون الخلفية','--plate':'لون الألواح خلف العناوين','--tab':'الشريط الأحمر فوق الألواح','--txt':'لون النصوص','--logo':'لون شعار «القصة الكاملة»','--pinb':'لون الدبوس على الخريطة','--pintxt':'لون أسماء المدن'};
 const SL={color:'اللون الأساسي (الشريط والمربع)',ink:'لون النص على الشريط',light:'اللون الفاتح (الحواف والخط)',acc:'لون إطار الصورة والخريطة والنسبة',icbg:'خلفية الأيقونة',dot:'النقطة الصغيرة'};
@@ -78,8 +78,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-d]')
   touch();render()});
 
 /* ---------- move / resize elements on the preview (per slide) ---------- */
-const EV={hl:[['--txt','النص'],['--plate','اللوح'],['--tab','الشريط الأحمر']],arch:[['--acc','الإطار']],nb:[['--ncol','الرقم'],['--txt','العنوان'],['--plate','اللوح'],['--tab','الشريط الأحمر']],mt:[['--txt','النص'],['--plate','اللوح'],['--tab','الشريط الأحمر']],mp:[['--acc','الحدود والملصقات'],['--pinb','الدبوس'],['--pintxt','أسماء المدن']],bar:[['--plate','اللوح'],['--txt','النص'],['--acc','التعبئة'],['--track','المسار']],side:[['--sc','الشريط'],['--sct','النص'],['--sl','الفاتح'],['--icbg','خلفية الأيقونة'],['--dot','النقطة']],bn:[['--logo','الشعار']],head:[['--logo','الشعار'],['--txt','النص']],tile:[['--c','المربع'],['--t','النص']]};
-const ELN={head:'الشعار والعنوان',bn:'الشعار',side:'الشريط الجانبي',hl:'العنوان والنص',arch:'الصورة',nb:'الرقم وعنوانه',mt:'عنوان الخريطة',mp:'الخريطة',row:'البطاقات',bar:'شريط النسبة'};
+const EV={'o-story':[['--logo','الشعار']],'o-sub':[['--logo','النص']],hl:[['--txt','النص'],['--plate','اللوح'],['--tab','الشريط الأحمر']],arch:[['--acc','الإطار']],nb:[['--ncol','الرقم'],['--txt','العنوان'],['--plate','اللوح'],['--tab','الشريط الأحمر']],mt:[['--txt','النص'],['--plate','اللوح'],['--tab','الشريط الأحمر']],mp:[['--acc','الحدود والملصقات'],['--pinb','الدبوس'],['--pintxt','أسماء المدن']],bar:[['--plate','اللوح'],['--txt','النص'],['--acc','التعبئة'],['--track','المسار']],side:[['--sc','الشريط'],['--sct','النص'],['--sl','الفاتح'],['--icbg','خلفية الأيقونة'],['--dot','النقطة']],bn:[['--logo','الشعار']],head:[['--logo','الشعار'],['--txt','النص']],tile:[['--c','المربع'],['--t','النص']]};
+const ELN={'o-story':'شعار الافتتاحية','o-sub':'عنوان الافتتاحية','o-strip':'شريط الألوان',head:'الشعار والعنوان',bn:'الشعار',side:'الشريط الجانبي',hl:'العنوان والنص',arch:'الصورة',nb:'الرقم وعنوانه',mt:'عنوان الخريطة',mp:'الخريطة',row:'البطاقات',bar:'شريط النسبة'};
 let selK=null;
 const curSlide=()=>{if(!D)return null;const sl=SEC().slides.find(s=>s.id===openId);if(sl)return sl;D.homeLayout=D.homeLayout||{};return D.homeLayout};
 const onHome=()=>!SEC().slides.some(s=>s.id===openId);
@@ -91,9 +91,11 @@ function drawSel(){const box=$('#selbox'),bar=$('#edbar');if(!box||!bar)return;c
   if(el){const pr=box.parentNode.getBoundingClientRect(),r=el.getBoundingClientRect();box.style.display='block';
     const L=Math.max(0,r.left-pr.left),T=Math.max(0,r.top-pr.top),R=Math.min(pr.width,r.right-pr.left),B=Math.min(pr.height,r.bottom-pr.top);box.style.left=L+'px';box.style.top=T+'px';box.style.width=Math.max(0,R-L)+'px';box.style.height=Math.max(0,B-T)+'px'}else box.style.display='none';
   const p=selK&&posOf(selK),moved=sl.pos&&Object.keys(sl.pos).length;
-  const nm=k=>ELN[k]||(k.indexOf('t-')===0?'مربع '+((DEF.find(d=>'t-'+d.key===k)||{}).name||''):k);
-  bar.innerHTML=selK&&el?`<b>✥ ${nm(selK)}</b><span>${Math.round(((p&&p.s)||1)*100)}%</span><button class="btn sm" data-e="sm">−</button><button class="btn sm" data-e="lg">+</button><button class="btn sm" data-e="rs">↺ إرجاع العنصر</button>${(EV[selK.indexOf('t-')===0?'tile':selK]||[]).map(([v,l])=>{const cs=getComputedStyle(el).getPropertyValue(v).trim();const cur=(p&&p.v&&p.v[v])||cs;return `<label class="cf sm"><input type="color" data-ev="${v}" value="${hex(cur)}"><span>${l}</span></label>`}).join('')}${selK==='row'?'<span class="hint">ألوان البطاقات من قائمة الشريحة أو من «🎨 التصميم»</span>':''}${moved?'<button class="btn sm dn" data-e="all">↺ إرجاع كل العناصر</button>':''}`
-    :`<span class="hint">✥ ${onHome()?'أنت تعدّل الشاشة الرئيسية — ':''}اسحب أي عنصر في المعاينة لتحريكه، واسحب المربع في زاويته لتكبيره أو تصغيره.${onHome()?' لتعديل خبر افتح شريحته من القائمة.':''}</span>${moved?'<button class="btn sm dn" data-e="all">↺ إرجاع كل العناصر</button>':''}`}
+  const nm=nmK;
+  bar.innerHTML=(selK&&el?`<b>✥ ${nm(selK)}</b><span>${Math.round(((p&&p.s)||1)*100)}%</span><button class="btn sm" data-e="sm">−</button><button class="btn sm" data-e="lg">+</button><button class="btn sm dn" data-e="hide">🗑 حذف العنصر</button><button class="btn sm" data-e="rs">↺ إرجاع العنصر</button>${(EV[selK.indexOf('t-')===0?'tile':selK]||[]).map(([v,l])=>{const cs=getComputedStyle(el).getPropertyValue(v).trim();const cur=(p&&p.v&&p.v[v])||cs;return `<label class="cf sm"><input type="color" data-ev="${v}" value="${hex(cur)}"><span>${l}</span></label>`}).join('')}${selK==='row'?'<span class="hint">ألوان البطاقات من قائمة الشريحة أو من «🎨 التصميم»</span>':''}${moved?'<button class="btn sm dn" data-e="all">↺ إرجاع كل العناصر</button>':''}`
+    :`${onHome()?`<button class="btn sm ${openMode?'':'pri'}" data-e="vhome">🏠 الرئيسية</button><button class="btn sm ${openMode?'pri':''}" data-e="vopen">🎬 الافتتاحية</button>`:''}<span class="hint">✥ ${onHome()?(openMode?'أنت تعدّل شاشة الافتتاحية — ':'أنت تعدّل الشاشة الرئيسية — '):''}اسحب أي عنصر في المعاينة لتحريكه، واسحب المربع في زاويته لتكبيره أو تصغيره.${onHome()?' لتعديل خبر افتح شريحته من القائمة.':''}</span>${moved?'<button class="btn sm dn" data-e="all">↺ إرجاع كل العناصر</button>':''}`)+hiddenList()}
+function hiddenList(){const sl=curSlide();const h=Object.keys((sl&&sl.pos)||{}).filter(k=>sl.pos[k]&&sl.pos[k].hide);return h.length?`<span class="hidl">عناصر محذوفة: ${h.map(k=>`<button class="btn sm" data-e="show" data-ek="${k}">↩ ${nmK(k)}</button>`).join('')}</span>`:''}
+const nmK=k=>ELN[k]||(k.indexOf('t-')===0?'مربع '+((DEF.find(d=>'t-'+d.key===k)||{}).name||''):k);
 function setPos(k,p){BNHarvest.applyPos(elOf(k),p);drawSel()}
 function saveOnly(){dirty=true;setSt('✎ تعديلات غير محفوظة');clearTimeout(saveT);saveT=setTimeout(push,1500)}
 document.addEventListener('pointerdown',e=>{const host=e.target.closest('.prev');if(!host||!pv||!curSlide())return;
@@ -104,17 +106,20 @@ document.addEventListener('pointerdown',e=>{const host=e.target.closest('.prev')
   const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,d0=Math.hypot(x0-cx,y0-cy)||1;
   const mv=ev=>{if(handle){p.s=Math.max(.3,Math.min(3,Math.round(p0.s*Math.hypot(ev.clientX-cx,ev.clientY-cy)/d0*100)/100))}else{p.x=p0.x+(ev.clientX-x0)/sc;p.y=p0.y+(ev.clientY-y0)/sc}setPos(k,p)};
   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);p.x=Math.round(p.x);p.y=Math.round(p.y);const sl=curSlide();
-    if(!p.x&&!p.y&&p.s===1){delete sl.pos[k]}if(p.x!==p0.x||p.y!==p0.y||p.s!==p0.s)saveOnly();drawSel()};
+    if(!p.x&&!p.y&&p.s===1&&!p.v&&!p.hide){delete sl.pos[k]}if(p.x!==p0.x||p.y!==p0.y||p.s!==p0.s)saveOnly();drawSel()};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);drawSel()},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const sl=curSlide();if(!sl)return;const a=b.dataset.e;
+  if(a==='vhome'||a==='vopen'){openMode=a==='vopen';selK=null;if(pv){openMode?pv.opening():pv.home()}return setTimeout(drawSel,60)}
+  if(a==='show'){const k=b.dataset.ek;if(sl.pos&&sl.pos[k]){delete sl.pos[k].hide;const q=sl.pos[k];if(!q.x&&!q.y&&(q.s||1)===1&&!q.v)delete sl.pos[k]}saveOnly();refreshPreview();return}
+  if(a==='hide'&&selK){const p=posOf(selK,true);p.hide=true;BNHarvest.applyPos(elOf(selK),p);selK=null;saveOnly();return drawSel()}
   if(a==='all'){sl.pos={};selK=null;if(onHome())D.homeLayout={pos:{}};saveOnly();refreshPreview();return drawSel()}
   if(!selK)return;const p=posOf(selK,true);
   if(a==='sm')p.s=Math.max(.3,Math.round((p.s-.05)*100)/100);if(a==='lg')p.s=Math.min(3,Math.round((p.s+.05)*100)/100);
   if(a==='rs'){delete sl.pos[selK];setPos(selK,null);refreshPreview()}else setPos(selK,p);saveOnly()});
 addEventListener('resize',()=>drawSel());
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.ev||!selK)return;const p=posOf(selK,true);p.v=p.v||{};p.v[t.dataset.ev]=t.value;BNHarvest.applyPos(elOf(selK),p);saveOnly()},true);
-function refreshPreview(){clearTimeout(pT);pT=setTimeout(()=>{if(!pv)return;pv.set(D);const i=SEC().slides.findIndex(s=>s.id===openId);if(i>=0&&SEC().on!==false)pv.show(cur,i);else pv.home();setTimeout(drawSel,60)},400)}
-function mountPreview(){setTimeout(drawSel,80);const h=$('#pv');if(!h)return;if(BNHarvest.TALL)h.parentNode.style.aspectRatio='1920/1080';if(pv){pv.destroy();pv=null}pv=BNHarvest.mount(h,{preview:true,edit:true});pv.set(D);const i=SEC().slides.findIndex(s=>s.id===openId);if(i>=0)pv.show(cur,i);else pv.home()}
+function refreshPreview(){clearTimeout(pT);pT=setTimeout(()=>{if(!pv)return;pv.set(D);const i=SEC().slides.findIndex(s=>s.id===openId);if(i>=0&&SEC().on!==false)pv.show(cur,i);else if(openMode)pv.opening();else pv.home();setTimeout(drawSel,60)},400)}
+function mountPreview(){setTimeout(drawSel,80);const h=$('#pv');if(!h)return;if(BNHarvest.TALL)h.parentNode.style.aspectRatio='1920/1080';if(pv){pv.destroy();pv=null}pv=BNHarvest.mount(h,{preview:true,edit:true});pv.set(D);const i=SEC().slides.findIndex(s=>s.id===openId);if(i>=0)pv.show(cur,i);else if(openMode)pv.opening();else pv.home()}
 function openFull(){const d=document.createElement('div');d.className='full';d.innerHTML='<div class="hostp"></div><button class="btn pri xx">✕ إغلاق المعاينة</button>';document.body.appendChild(d);
   const h=BNHarvest.mount($('.hostp',d));h.set(D);full=h;const kd=e=>{const dm=/^(Digit|Numpad)([0-9])$/.exec(e.code||'');if(dm){e.preventDefault();+dm[2]?h.nth(+dm[2]):h.home();return}if(e.key===' '||e.key==='PageDown'||e.key==='ArrowLeft'){e.preventDefault();e.shiftKey?h.prev():h.next()}else if(e.key==='PageUp'||e.key==='ArrowRight'){e.preventDefault();h.prev()}else if(e.key==='Escape'){h.home()}};
   document.addEventListener('keydown',kd);$('.xx',d).onclick=()=>{document.removeEventListener('keydown',kd);h.destroy();d.remove();full=null};try{d.requestFullscreen&&d.requestFullscreen().catch(()=>{})}catch(x){}}
