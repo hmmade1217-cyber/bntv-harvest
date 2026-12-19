@@ -40,7 +40,7 @@ async function publish(){const n=D.sections.reduce((a,s)=>a+(s.on!==false?s.slid
 /* ---------- preview ---------- */
 let pT=null;
 /* ---------- design panel: colours, sizes, background (whole screen) ---------- */
-let dzOpen=false;
+let dzOpen=false;let guideOn=(()=>{try{return localStorage.getItem('hv-guide')!=='0'}catch(e){return true}})();
 const KL={hl:'عنوان الخبر',bd:'نص الخبر',nt:'عنوان الرقم',n:'الرقم الكبير',u:'وحدة الرقم',mt:'عنوان الخريطة',pin:'أسماء المدن على الخريطة',ct:'عنوان البطاقة',cd:'وصف البطاقة',cn:'رقم البطاقة',bl:'عنوان شريط النسبة',bp:'رقم النسبة %',st:'عنوان الشريط الجانبي',yr:'سطر «حصاد العام»',ht:'عنوان الشاشة الرئيسية',tile:'أسماء مربعات الرئيسية',sub:'عنوان الافتتاحية'};
 const VL={'--bg':'لون الخلفية','--plate':'لون الألواح خلف العناوين','--tab':'الشريط الأحمر فوق الألواح','--txt':'لون النصوص','--logo':'لون شعار «القصة الكاملة»','--pinb':'لون الدبوس على الخريطة','--pintxt':'لون أسماء المدن'};
 const SL={color:'اللون الأساسي (الشريط والمربع)',ink:'لون النص على الشريط',light:'اللون الفاتح (الحواف والخط)',acc:'لون إطار الصورة والخريطة والنسبة',icbg:'خلفية الأيقونة',dot:'النقطة الصغيرة'};
@@ -153,9 +153,9 @@ function render(){
     <div class="sec"><h2>الملفات</h2><div class="chips">${DEF.map((x,i)=>{const s=D.sections[i];return `<button class="${i===cur?'on':''}" style="--c:${(((D.theme||{}).sec||{})[x.key]||{}).color||x.color};--t:${(((D.theme||{}).sec||{})[x.key]||{}).ink||x.ink}" data-a="sec" data-i="${i}"><small>الحصاد</small>${esc(s.name||x.name)}<small>${s.slides.length} ${s.on===false?'· مخفي':''}</small></button>`}).join('')}</div></div>
     ${designPanel()}
     <div class="lay">
-      <div class="sec stick"><h2>المعاينة — كما ستظهر على الشاشة</h2><div class="prev"><div class="hostp" id="pv"></div><div id="selbox"><i></i></div></div>
+      <div class="sec stick"><h2>المعاينة — كما ستظهر على الشاشة</h2><div class="prev"><div class="hostp" id="pv"></div><div id="selbox"><i></i></div><img id="guide" src="img/guide.png" alt="" style="${guideOn?'':'display:none'}"></div>
         <div class="edbar" id="edbar"></div>
-        <div class="row" style="margin-top:10px"><button class="btn" data-a="full">⛶ معاينة كاملة من البداية</button><button class="btn" data-a="demo">🧪 محتوى تجريبي</button><button class="btn dn" data-a="clear">مسح الكل</button></div></div>
+        <div class="row" style="margin-top:10px"><button class="btn" data-a="full">⛶ معاينة كاملة من البداية</button><button class="btn ${guideOn?'pri':''}" data-a="guide">📐 دليل المقاسات</button><button class="btn" data-a="demo">🧪 محتوى تجريبي</button><button class="btn dn" data-a="clear">مسح الكل</button></div></div>
       <div class="sec"><h2 style="color:${d.color}">الحصاد ${esc(S.name)}</h2>
         <div class="box" style="margin-bottom:10px"><div class="g2"><label class="f">اسم الملف<input data-sname value="${esc(S.name)}"></label>
           <label class="f">على الشاشة<div class="seg2"><button class="${S.on!==false?'on':''}" data-a="on" data-v="1">ظاهر</button><button class="${S.on===false?'on':''}" data-a="on" data-v="0">مخفي</button></div></label></div></div>
@@ -185,6 +185,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!
   if(!D)return;const S=SEC();
   if(a==='logout'){if(await ask('تسجيل الخروج؟'))Cloud.auth.signOut();return}
   if(a==='publish')return publish();
+  if(a==='guide'){guideOn=!guideOn;try{localStorage.setItem('hv-guide',guideOn?'1':'0')}catch(x){}return render()}
   if(a==='full')return openFull();
   if(a==='demo'){if(!await ask('استبدال المسودة الحالية بالمحتوى التجريبي؟','استبدال'))return;D=BNHarvestDemo();openId=null;touch();return render()}
   if(a==='clear'){if(!await ask('مسح كل الشرائح من المسودة؟ (لا يتغير ما على الشاشة حتى تنشر)','مسح'))return;D=blank();openId=null;touch();return render()}
