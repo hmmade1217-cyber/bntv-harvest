@@ -41,6 +41,24 @@ function kash(n){const ks=[...n.querySelectorAll('.side .kw')];if(!ks.length)ret
     if(c&&el.offsetWidth>T+3)el.textContent=stretch(w,c-1)})}
 /* per-slide position/size of elements: sl.pos = {key:{x,y,s}} in stage px */
 function applyPos(el,p){if(!el)return;el.style.display=p&&p.hide?'none':'';(el.dataset.vars||'').split(',').filter(Boolean).forEach(v=>el.style.removeProperty(v));const vv=(p&&p.v)||{};Object.keys(vv).forEach(v=>vv[v]&&el.style.setProperty(v,vv[v]));el.dataset.vars=Object.keys(vv).join(',');el.style.translate=p&&(p.x||p.y)?`${Math.round(p.x||0)}px ${Math.round(p.y||0)}px`:'';el.style.scale=p&&p.s&&p.s!==1?String(p.s):'';if(el.classList.contains('tile'))el.style.zIndex=p?'2':''}
+function mergeP(a,b){if(!a)return b;if(!b)return a;return Object.assign({},a,b,{v:Object.assign({},a.v||{},b.v||{})})}
+function layoutOf(d,sl){if(!sl)return null;const t=sl.type&&d&&d.theme&&d.theme.types&&d.theme.types[sl.type];if(!t)return sl;const pos={};
+  new Set([...Object.keys(t),...Object.keys(sl.pos||{})]).forEach(k=>pos[k]=mergeP(t[k],(sl.pos||{})[k]));return {pos}}
+/* number: keep a fixed px gap between the bottom of the title frame and the top of the digits */
+const _cv=document.createElement('canvas').getContext('2d');
+function fixGap(view){if(!view)return;const n=view.querySelector('.t-number .n');if(!n)return;const big=n.parentNode,pl=view.querySelector('.t-number .plate');
+  if(!pl){big.style.marginTop='0px';return}const cs=getComputedStyle(n),fs=parseFloat(cs.fontSize),lh=parseFloat(cs.lineHeight)||fs*.92;
+  _cv.font=`${cs.fontWeight} ${fs}px ${cs.fontFamily}`;const m=_cv.measureText('0123456789');const fa=m.fontBoundingBoxAscent||fs*.8,fd=m.fontBoundingBoxDescent||fs*.2,ia=m.actualBoundingBoxAscent||fs*.7;
+  const inkTop=(lh-(fa+fd))/2+fa-ia;const g=parseFloat(cs.getPropertyValue('--ngap'))||54;big.style.marginTop=(g-inkTop).toFixed(1)+'px'}
+/* map: push apart pin labels that overlap (labels moved by hand are left alone) */
+function sepLabels(view){if(!view)return;const mp=view.querySelector('.t-map .mp');if(!mp)return;const ls=[...mp.querySelectorAll('.lb')];ls.forEach(l=>l.style.marginTop='');
+  if(getComputedStyle(mp).getPropertyValue('--autosep').trim()==='0')return;
+  const box=l=>{const pin=l.parentNode,x=parseFloat(pin.style.left)/100*647,y=parseFloat(pin.style.top)/100*630,t=(l.style.translate||'0px 0px').split(' ').map(parseFloat),w=l.offsetWidth,h=l.offsetHeight,
+    top=y+l.offsetTop+(parseFloat(l.style.marginTop)||0)+(t[1]||0),left=x-w/2+(t[0]||0);return {l:left,r:left+w,t:top,b:top+h}};
+  for(let i=0;i<ls.length;i++){if(ls[i].style.translate)continue;for(let pass=0;pass<6;pass++){const a=box(ls[i]);let hit=null;
+      for(let j=0;j<i;j++){const b=box(ls[j]);if(a.l<b.r-1&&a.r>b.l+1&&a.t<b.b-1&&a.b>b.t+1){hit=b;break}}
+      if(!hit)break;ls[i].style.marginTop=((parseFloat(ls[i].style.marginTop)||0)-(a.b-hit.t+6))+'px'}}}
+function fixView(view){fixGap(view);sepLabels(view)}
 function applyAll(root,view,sl){const pos=(sl&&sl.pos)||{};if(view)view.querySelectorAll('[data-k]').forEach(el=>applyPos(el,pos[el.dataset.k]));applyPos(root.querySelector('.bn'),sl?pos.bn:null)}
 function mount(host,opts){
   opts=opts||{};
@@ -68,16 +86,16 @@ function mount(host,opts){
   function slideHTML(s,sl,i,k,n){
     let body='';
     if(sl.type==='headline'){
-      body=`<div class="cz t-headline"><div class="hl a d1" data-k="hl"><div class="plate"><h2>${esc(sl.title)}</h2></div>${sl.body?`<p class="bd">${esc(sl.body)}</p>`:''}</div>
+      body=`<div class="cz t-headline"><div class="hl a d1"><div class="plate" data-k="ht"><h2>${esc(sl.title)}</h2></div>${sl.body?`<p class="bd" data-k="hb">${esc(sl.body)}</p>`:''}</div>
         ${sl.img?`<div class="arch a d2" data-k="arch"><div class="im" style="background-image:url('${sl.img}')"></div></div>`:''}</div>`}
     if(sl.type==='number'){
-      body=`<div class="cz t-number"><div class="nb" data-k="nb">${sl.title?`<div class="plate a d1"><h2>${esc(sl.title)}</h2></div>`:''}<div class="big a d2"><span class="n" data-to="${+sl.value||0}" data-d="${+sl.decimals||0}">${fmt(0,+sl.decimals||0)}</span>${sl.unit?`<span class="u">${esc(sl.unit)}</span>`:''}</div></div></div>`}
+      body=`<div class="cz t-number"><div class="nb">${sl.title?`<div class="plate a d1" data-k="nt"><h2>${esc(sl.title)}</h2></div>`:''}<div class="big a d2"><span class="n" data-k="nn" data-to="${+sl.value||0}" data-d="${+sl.decimals||0}">${fmt(0,+sl.decimals||0)}</span>${sl.unit?`<span class="u" data-k="nu">${esc(sl.unit)}</span>`:''}</div></div></div>`}
     if(sl.type==='map'){const pins=sl.pins||[];
       body=`<div class="cz t-map"><div class="mt a d1" data-k="mt"><div class="plate"><h2>${esc(sl.title)}</h2></div></div>
         <div class="mp a d2" data-k="mp"><img src="img/libya.png" alt="">${pins.map((p,j)=>{const x=(p.x*1000-MAPB[0])/MAPB[2]*100,y=(p.y*900-MAPB[1])/MAPB[3]*100;
-          return `<div class="pin" style="left:${x}%;top:${y}%;animation-delay:${.7+j*.18}s"><span class="rg"></span><span class="rg r2"></span><span class="u1"></span><span class="u2"></span>${p.n?`<span class="lb">${esc(p.n)}</span>`:''}</div>`}).join('')}</div></div>`}
+          return `<div class="pin" style="left:${x}%;top:${y}%;animation-delay:${.7+j*.18}s"><span class="rg"></span><span class="rg r2"></span><span class="u1"></span><span class="u2"></span>${p.n?`<span class="lb" data-k="pl-${j}">${esc(p.n)}</span>`:''}</div>`}).join('')}</div></div>`}
     if(sl.type==='cards'){const it=(sl.items||[]).slice(0,3);
-      body=`<div class="cz t-cards"><div class="cw">${it.length?`<div class="row" data-k="row">${it.map((c,j)=>{const ci=(c.color!=null?c.color:j)%CARDC.length,cc=cardC(D,ci);return `<div class="card a d${j+1}" style="--c:${cc.bg};--t:${cc.ink};--bd:${cc.badge};--bdt:${cc.btxt}"><span class="no">0${j+1}</span><b>${esc(c.title)}</b>${c.desc?`<span>${esc(c.desc)}</span>`:''}</div>`}).join('')}</div>`:''}
+      body=`<div class="cz t-cards"><div class="cw">${it.length?`<div class="row" data-k="row">${it.map((c,j)=>{const ci=(c.color!=null?c.color:j)%CARDC.length,cc=cardC(D,ci);return `<div class="card a d${j+1}" data-k="c${j}" style="--c:${cc.bg};--t:${cc.ink};--bd:${cc.badge};--bdt:${cc.btxt}"><span class="no">0${j+1}</span><b>${esc(c.title)}</b>${c.desc?`<span>${esc(c.desc)}</span>`:''}</div>`}).join('')}</div>`:''}
         ${sl.barLabel||sl.barPct?`<div class="bar a d4" data-k="bar"><div class="bh"><b>${esc(sl.barLabel||'')}</b><span>%${+sl.barPct||0}</span></div><div class="tr"><i style="width:${Math.max(0,Math.min(100,+sl.barPct||0))}%"></i></div></div>`:''}</div></div>`}
     const st=sl.strip?`<span class="kc">${esc(sl.strip)}</span>`:'<span class="kw" data-w="الحصاد">الحصاد</span><br><span class="kw" data-w="'+esc(s.name)+'">'+esc(s.name)+'</span>';
     return `<div class="side" data-k="side"><div class="yr"><i></i><span>${esc(D.title||'حصاد العام 2026')}</span></div><div class="tt">${st}</div><div class="ico">${ICONS[s.icon]||''}</div><div class="dots"><i></i><b></b></div></div>${body}`;
@@ -85,7 +103,7 @@ function mount(host,opts){
   function renderSlide(cont){
     const i=S.si,k=S.k,s=sec(D,i),list=slides(i),sl=list[k];if(!sl)return home();
     const n=swap(slideHTML(s,sl,i,k,list.length),'v-slide pl-'+(sl.side||'left')+(cont?' cont':''));
-    n.style.setProperty('--sc',s.color);n.style.setProperty('--sct',s.ink);const df=s;n.style.setProperty('--sl',df.light||s.color);n.style.setProperty('--acc',df.acc||s.color);n.style.setProperty('--dot',df.dot||'#FE2132');n.style.setProperty('--icbg',df.icbg||'rgba(0,0,0,.2)');kash(n);document.fonts&&document.fonts.ready.then(()=>kash(n));applyAll(st,n,sl);
+    n.style.setProperty('--sc',s.color);n.style.setProperty('--sct',s.ink);const df=s;n.style.setProperty('--sl',df.light||s.color);n.style.setProperty('--acc',df.acc||s.color);n.style.setProperty('--dot',df.dot||'#FE2132');n.style.setProperty('--icbg',df.icbg||'rgba(0,0,0,.2)');kash(n);document.fonts&&document.fonts.ready.then(()=>kash(n));applyAll(st,n,layoutOf(D,sl));fixView(n);requestAnimationFrame(()=>fixView(n));document.fonts&&document.fonts.ready.then(()=>fixView(n));
     const num=n.querySelector('.n[data-to]');if(num){const to=+num.dataset.to,d=+num.dataset.d;let t0=performance.now()+300;const f=t=>{if(!num.isConnected)return;if(num.closest('.hold')){t0=t+300;return requestAnimationFrame(f)}const q=Math.max(0,Math.min(1,(t-t0)/1700)),e=1-Math.pow(1-q,3);num.textContent=fmt(to*e,d);if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
   }
   /* ---- transitions between stories: wipe / arch / stripes, in rotation ---- */
@@ -131,5 +149,5 @@ function mount(host,opts){
   render();
   return {set,next,prev,home,open,show,nth,opening,root:st,state:()=>Object.assign({},S),destroy(){ro.disconnect();st.remove()}};
 }
-window.BNHarvest={applyPos,applyTheme,THV,THK,cardC,TALL:/[?&]size=1080\b/.test(location.search),mount,DEF,ICONS,CARDC};
+window.BNHarvest={layoutOf,fixView,applyPos,applyTheme,THV,THK,cardC,TALL:/[?&]size=1080\b/.test(location.search),mount,DEF,ICONS,CARDC};
 })();
