@@ -125,3 +125,13 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mu
 .fc.tl{background:var(--bg3);color:inherit;border:1px solid var(--ln);min-height:120px}.fc.tl i{font-style:normal;font-size:30px}
 .lay.one{grid-template-columns:1fr}
 .dzs{display:flex;flex-wrap:wrap;gap:6px}.dzs button{border:0;border-radius:0 18px 0 0;padding:8px 14px;font-weight:700;opacity:.6}.dzs button.on{opacity:1;outline:2px solid #fff}
+
+.nav{position:sticky;top:0;z-index:40;background:var(--bg2,#1d0c12);border-bottom:1px solid var(--ln)}
+.nav .in{max-width:1400px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;scrollbar-width:thin}
+.nav button{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:0 16px 0 0;border:1px solid var(--ln);background:var(--bg3);font-weight:600;font-size:14px;white-space:nowrap}
+.nav button.on{border-color:transparent;background:var(--red,#FE2132);color:#fff}
+.nav button i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.nav button small{opacity:.7;font-size:12px}
+.nav .nsep{flex:none;width:1px;background:var(--ln);margin:4px 4px}
+.top{position:relative}
+@media(min-width:900px){.lay .stick{top:66px}}

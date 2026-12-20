@@ -214,18 +214,22 @@ function parseHash(){const h=decodeURIComponent(location.hash.slice(1));if(h.ind
 addEventListener('hashchange',()=>{parseHash();selK=null;render();scrollTo(0,0)});
 const goPage=h=>{if(location.hash==='#'+h||(h===''&&!location.hash)){parseHash();render()}else location.hash=h};
 const secCol=x=>(((D.theme||{}).sec||{})[x.key]||{});
-function topBar(){return `<div class="top"><div class="in"><div class="mk"></div><div><h1>القصة الكاملة — موقع التحرير</h1><small>شاشة حصاد العام · تلفزيون بنغازي</small></div><span class="sp"></span><span class="st" id="st">${esc(status)}</span><button class="btn sm" data-a="logout">خروج</button></div></div>`}
+function topBar(){return `<div class="top"><div class="in"><div class="mk"></div><div><h1>القصة الكاملة — موقع التحرير</h1><small>شاشة حصاد العام · تلفزيون بنغازي</small></div><span class="sp"></span><span class="st" id="st">${esc(status)}</span><button class="btn sm" data-a="logout">خروج</button></div></div>${navMenu()}`}
 const pubBar=()=>`<div class="pub"><div class="in"><button class="btn pri" data-a="publish">📡 نشر إلى الشاشة</button></div></div>`;
 function previewBox(extra){return `<div class="sec stick"><h2>المعاينة — كما ستظهر على الشاشة</h2><div class="prev"><div class="hostp" id="pv"></div><div id="selbox"><i></i></div><img id="guide" src="img/guide.png" alt="" style="${guideOn?'':'display:none'}"></div>
         <div class="edbar" id="edbar"></div>
         <div class="row" style="margin-top:10px"><button class="btn" data-a="full">⛶ معاينة كاملة من البداية</button><button class="btn ${guideOn?'pri':''}" data-a="guide">📐 دليل المقاسات</button>${extra||''}</div></div>`}
-function crumb(title,color){return `<div class="crumb"><button class="btn sm" data-a="back">→ كل الملفات</button><h2 style="${color?`color:${color}`:''}">${title}</h2></div>`}
+function crumb(title,color){return `<div class="crumb"><h2 style="${color?`color:${color}`:''}">${title}</h2></div>`}
+function navMenu(){const it=(h,act,lab,st)=>`<button class="${act?'on':''}" data-a="nav" data-h="${h}" ${st?`style="${st}"`:''}>${lab}</button>`;
+  return `<nav class="nav"><div class="in">${it('',page==='files','📝 العنوان العام')}<span class="nsep"></span>
+    ${DEF.map((x,i)=>{const c=Object.assign({},x,secCol(x)),s=D.sections[i],on=page==='sec'&&cur===i;return it('sec-'+x.key,on,`<i style="background:${c.color}"></i>${esc(s.name||x.name)}<small>${s.slides.length}</small>`,on?`background:${c.color};color:${c.ink}`:'')}).join('')}
+    <span class="nsep"></span>${it('screens',page==='screens','🏠 الرئيسية والافتتاحية')}${it('design',page==='design','🎨 التصميم العام')}</div></nav>`}
 function render(){
   if(!user)return renderLogin();if(!D){app.innerHTML='<div class="login"><p>⏳</p></div>';return}
   if(page==='files'){
     app.innerHTML=topBar()+`<div class="wrap">
       <div class="sec"><div class="box"><label class="f">العنوان العام<input data-title value="${esc(D.title)}"></label></div></div>
-      <div class="sec"><h2>الملفات — اختر ملفاً لإضافة أخباره وتعديلها</h2><div class="files">${DEF.map((x,i)=>{const s=D.sections[i],c=Object.assign({},x,secCol(x));
+      <div class="sec"><h2>نظرة عامة على الملفات — أو اختر ملفاً من القائمة أعلاه</h2><div class="files">${DEF.map((x,i)=>{const s=D.sections[i],c=Object.assign({},x,secCol(x));
         return `<button class="fc ${s.on===false?'off':''}" style="--c:${c.color};--t:${c.ink}" data-a="open-sec" data-k="${x.key}"><small>الحصاد</small><b>${esc(s.name||x.name)}</b>
           <span class="cnt">${s.slides.length?s.slides.length+' شريحة':'لا توجد شرائح بعد'}${s.on===false?' · مخفي عن الشاشة':''}</span>
           <ul>${s.slides.slice(0,3).map(sl=>`<li>${TYPES[sl.type][0]} ${esc(summary(sl)).slice(0,46)}</li>`).join('')}${s.slides.length>3?`<li>… و${s.slides.length-3} أخرى</li>`:''}</ul></button>`}).join('')}</div></div>
@@ -276,6 +280,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!
   if(a==='open-sec'){return goPage('sec-'+b.dataset.k)}
   if(a==='open-page'){return goPage(b.dataset.p)}
   if(a==='back'){return goPage('')}
+  if(a==='nav'){return goPage(b.dataset.h)}
   if(!D)return;const S=SEC();
   if(a==='logout'){if(await ask('تسجيل الخروج؟'))Cloud.auth.signOut();return}
   if(a==='publish')return publish();
