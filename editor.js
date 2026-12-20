@@ -29,7 +29,7 @@ async function push(){if(!user||!dirty)return;dirty=false;
   catch(e){dirty=true;setSt('⚠ تعذّر الحفظ — إعادة المحاولة…');clearTimeout(saveT);saveT=setTimeout(push,5000)}}
 async function load(){setSt('⏳ جارٍ التحميل…');
   try{const sn=await Cloud.db.collection('harvest_drafts').doc('main').get();D=sn.exists?await Cloud.fromCloud(JSON.parse(sn.data().json)):(window.BNHarvestDemo?BNHarvestDemo():blank());if(!sn.exists)dirty=true;
-    D.sections=DEF.map((s,i)=>Object.assign({key:s.key,name:s.name,on:true,slides:[]},(D.sections||[])[i]||{}));setSt('✓ متصل');if(dirty)touch()}
+    D.sections=DEF.map((s,i)=>Object.assign({key:s.key,name:s.name,on:true,slides:[]},(D.sections||[])[i]||{}));parseHash();setSt('✓ متصل');if(dirty)touch()}
   catch(e){D=D||blank();setSt('⚠ تعذّر الاتصال');toast('تعذّر التحميل: '+(e.message||e),5000)}
   render()}
 async function publish(){const n=D.sections.reduce((a,s)=>a+(s.on!==false?s.slides.length:0),0);if(!n)return toast('أضف شريحة واحدة على الأقل');
@@ -54,7 +54,7 @@ function designPanel(){const t=D.theme||{},tv=t.vars||{},d=DEF[cur],ss=Object.as
     <h3>صورة الخلفية</h3><div class="row"><div class="th" style="width:120px;height:50px;border-radius:8px;background:${t.bgimg==='none'?'#222':t.bgimg?`url('${t.bgimg}') center/cover`:"url('img/bg.jpg') center/cover"}"></div>
       <button class="btn sm" data-d="bgimg">🖼 تغيير الصورة</button><button class="btn sm" data-d="bgnone">بلا صورة</button><button class="btn sm" data-d="bgdef">↺ الأصلية</button></div>
     <div class="row" style="margin-top:8px"><button class="btn sm dn" data-d="rvars">↺ إرجاع الألوان العامة</button></div></div>
-  <div class="box"><h3 style="color:${ss.color}">ألوان ملف «${esc(D.sections[cur].name||d.name)}» <small>(اختر ملفاً آخر من الأعلى لتغيير ألوانه)</small></h3>
+  <div class="box"><h3>ألوان الملفات</h3><div class="dzs">${DEF.map((x,i)=>{const c=Object.assign({},x,secCol(x));return `<button class="${i===cur?'on':''}" style="background:${c.color};color:${c.ink}" data-a="dzsec" data-i="${i}">${esc(D.sections[i].name||x.name)}</button>`}).join('')}</div><h3 style="color:${ss.color};margin-top:10px">ألوان ملف «${esc(D.sections[cur].name||d.name)}»</h3>
     <div class="cfs">${Object.keys(SL).map(k=>cf(SL[k],`data-ts="${k}"`,ss[k])).join('')}</div>
     <div class="row" style="margin-top:8px"><button class="btn sm dn" data-d="rsec">↺ إرجاع ألوان هذا الملف</button></div></div>
   <div class="box"><h3>ألوان البطاقات</h3>${CARDC.map((_,i)=>{const c=BNHarvest.cardC(D,i);return `<div class="cfs crd"><b style="background:${c.bg};color:${c.ink}">${i+1}</b>${Object.keys(CL).map(k=>cf(CL[k],`data-tc="${i}.${k}"`,c[k])).join('')}</div>`}).join('')}
@@ -207,29 +207,56 @@ function renderLogin(){if(pv){pv.destroy();pv=null}
   const pw=$('#pw');pw&&pw.addEventListener('keydown',e=>{if(e.key==='Enter')login()})}
 async function login(){const pw=$('#pw').value;if(!pw)return;$('#lerr').textContent='⏳ جارٍ الدخول…';
   try{await Cloud.auth.signInWithEmailAndPassword(CFG.teamEmail,pw)}catch(e){const c=String(e&&e.code||'');$('#lerr').textContent=/wrong-password|invalid-credential|invalid-login|user-not-found/.test(c)?'كلمة المرور غير صحيحة.':/network/.test(c)?'لا يوجد اتصال بالإنترنت.':'تعذّر الدخول: '+c}}
+/* pages: all files → one file (its slides only) · home/opening screens · design */
+let page='files';
+function parseHash(){const h=decodeURIComponent(location.hash.slice(1));if(h.indexOf('sec-')===0){const i=DEF.findIndex(d=>d.key===h.slice(4));if(i>=0){if(cur!==i)openId=null;cur=i;page='sec';if(!openId&&D&&D.sections[i].slides[0])openId=D.sections[i].slides[0].id;return}}
+  page=h==='design'?'design':h==='screens'?'screens':'files';if(page!=='sec')openId=null}
+addEventListener('hashchange',()=>{parseHash();selK=null;render();scrollTo(0,0)});
+const goPage=h=>{if(location.hash==='#'+h||(h===''&&!location.hash)){parseHash();render()}else location.hash=h};
+const secCol=x=>(((D.theme||{}).sec||{})[x.key]||{});
+function topBar(){return `<div class="top"><div class="in"><div class="mk"></div><div><h1>القصة الكاملة — موقع التحرير</h1><small>شاشة حصاد العام · تلفزيون بنغازي</small></div><span class="sp"></span><span class="st" id="st">${esc(status)}</span><button class="btn sm" data-a="logout">خروج</button></div></div>`}
+const pubBar=()=>`<div class="pub"><div class="in"><button class="btn pri" data-a="publish">📡 نشر إلى الشاشة</button></div></div>`;
+function previewBox(extra){return `<div class="sec stick"><h2>المعاينة — كما ستظهر على الشاشة</h2><div class="prev"><div class="hostp" id="pv"></div><div id="selbox"><i></i></div><img id="guide" src="img/guide.png" alt="" style="${guideOn?'':'display:none'}"></div>
+        <div class="edbar" id="edbar"></div>
+        <div class="row" style="margin-top:10px"><button class="btn" data-a="full">⛶ معاينة كاملة من البداية</button><button class="btn ${guideOn?'pri':''}" data-a="guide">📐 دليل المقاسات</button>${extra||''}</div></div>`}
+function crumb(title,color){return `<div class="crumb"><button class="btn sm" data-a="back">→ كل الملفات</button><h2 style="${color?`color:${color}`:''}">${title}</h2></div>`}
 function render(){
   if(!user)return renderLogin();if(!D){app.innerHTML='<div class="login"><p>⏳</p></div>';return}
-  const S=SEC(),d=DEF[cur];
-  app.innerHTML=`<div class="top"><div class="in"><div class="mk"></div><div><h1>القصة الكاملة — موقع التحرير</h1><small>شاشة حصاد العام · تلفزيون بنغازي</small></div><span class="sp"></span><span class="st" id="st">${esc(status)}</span><button class="btn sm" data-a="logout">خروج</button></div></div>
-  <div class="wrap">
-    <div class="sec"><div class="box"><label class="f">العنوان العام<input data-title value="${esc(D.title)}"></label></div></div>
-    <div class="sec"><h2>الملفات</h2><div class="chips">${DEF.map((x,i)=>{const s=D.sections[i];return `<button class="${i===cur?'on':''}" style="--c:${(((D.theme||{}).sec||{})[x.key]||{}).color||x.color};--t:${(((D.theme||{}).sec||{})[x.key]||{}).ink||x.ink}" data-a="sec" data-i="${i}"><small>الحصاد</small>${esc(s.name||x.name)}<small>${s.slides.length} ${s.on===false?'· مخفي':''}</small></button>`}).join('')}</div></div>
-    ${designPanel()}
+  if(page==='files'){
+    app.innerHTML=topBar()+`<div class="wrap">
+      <div class="sec"><div class="box"><label class="f">العنوان العام<input data-title value="${esc(D.title)}"></label></div></div>
+      <div class="sec"><h2>الملفات — اختر ملفاً لإضافة أخباره وتعديلها</h2><div class="files">${DEF.map((x,i)=>{const s=D.sections[i],c=Object.assign({},x,secCol(x));
+        return `<button class="fc ${s.on===false?'off':''}" style="--c:${c.color};--t:${c.ink}" data-a="open-sec" data-k="${x.key}"><small>الحصاد</small><b>${esc(s.name||x.name)}</b>
+          <span class="cnt">${s.slides.length?s.slides.length+' شريحة':'لا توجد شرائح بعد'}${s.on===false?' · مخفي عن الشاشة':''}</span>
+          <ul>${s.slides.slice(0,3).map(sl=>`<li>${TYPES[sl.type][0]} ${esc(summary(sl)).slice(0,46)}</li>`).join('')}${s.slides.length>3?`<li>… و${s.slides.length-3} أخرى</li>`:''}</ul></button>`}).join('')}</div></div>
+      <div class="sec"><h2>الشاشة والتصميم</h2><div class="files tools">
+        <button class="fc tl" data-a="open-page" data-p="screens"><i>🏠</i><b>الرئيسية والافتتاحية</b><span class="cnt">ترتيب ومقاسات وألوان عناصر الشاشتين</span></button>
+        <button class="fc tl" data-a="open-page" data-p="design"><i>🎨</i><b>التصميم العام</b><span class="cnt">الألوان والخطوط والخلفية لكل الشاشة</span></button></div>
+        <div class="row" style="margin-top:12px"><button class="btn" data-a="full">⛶ معاينة كاملة من البداية</button><button class="btn" data-a="demo">🧪 محتوى تجريبي</button><button class="btn dn" data-a="clear">مسح الكل</button></div></div>
+    </div>`+pubBar();
+    if(pv){pv.destroy();pv=null}return}
+  if(page==='design'){dzOpen=true;
+    app.innerHTML=topBar()+`<div class="wrap">${crumb('🎨 التصميم العام')}<div class="lay"><div>${designPanel()}</div>${previewBox()}</div></div>`+pubBar();
+    mountPreview();return}
+  if(page==='screens'){
+    app.innerHTML=topBar()+`<div class="wrap">${crumb('🏠 الرئيسية والافتتاحية')}<p class="hint">المس أي عنصر في المعاينة لتعديل مكانه وحجمه وألوانه. بدّل بين الشاشتين من الأزرار تحت المعاينة.</p><div class="lay one">${previewBox()}</div></div>`+pubBar();
+    mountPreview();return}
+  const S=SEC(),d=Object.assign({},DEF[cur],secCol(DEF[cur]));
+  app.innerHTML=topBar()+`<div class="wrap">
+    ${crumb('الحصاد '+esc(S.name),d.color)}
     <div class="lay">
-      <div class="sec stick"><h2>المعاينة — كما ستظهر على الشاشة</h2><div class="prev"><div class="hostp" id="pv"></div><div id="selbox"><i></i></div><img id="guide" src="img/guide.png" alt="" style="${guideOn?'':'display:none'}"></div>
-        <div class="edbar" id="edbar"></div>
-        <div class="row" style="margin-top:10px"><button class="btn" data-a="full">⛶ معاينة كاملة من البداية</button><button class="btn ${guideOn?'pri':''}" data-a="guide">📐 دليل المقاسات</button><button class="btn" data-a="demo">🧪 محتوى تجريبي</button><button class="btn dn" data-a="clear">مسح الكل</button></div></div>
-      <div class="sec"><h2 style="color:${d.color}">الحصاد ${esc(S.name)}</h2>
+      ${previewBox()}
+      <div class="sec">
         <div class="box" style="margin-bottom:10px"><div class="g2"><label class="f">اسم الملف<input data-sname value="${esc(S.name)}"></label>
           <label class="f">على الشاشة<div class="seg2"><button class="${S.on!==false?'on':''}" data-a="on" data-v="1">ظاهر</button><button class="${S.on===false?'on':''}" data-a="on" data-v="0">مخفي</button></div></label></div></div>
-        <div class="cards">${S.slides.map((s,i)=>`<div class="cd ${openId===s.id?'op':''}" id="cd-${s.id}"><div class="cdh"><span class="n" style="background:${d.color};color:${d.ink}">${i+1}</span><div class="t" data-a="tog" data-id="${s.id}"><b>${TYPES[s.type][0]} ${TYPES[s.type][1]} · المذيع ${s.side==='right'?'يمين':'يسار'}</b><span>${esc(summary(s))}</span></div>
+        <h2>الشرائح (${S.slides.length})</h2>
+        <div class="cards">${S.slides.length?'':'<p class="hint">لا توجد شرائح في هذا الملف بعد — أضف أول شريحة من الأسفل.</p>'}${S.slides.map((s,i)=>`<div class="cd ${openId===s.id?'op':''}" id="cd-${s.id}"><div class="cdh"><span class="n" style="background:${d.color};color:${d.ink}">${i+1}</span><div class="t" data-a="tog" data-id="${s.id}"><b>${TYPES[s.type][0]} ${TYPES[s.type][1]} · المذيع ${s.side==='right'?'يمين':'يسار'}</b><span>${esc(summary(s))}</span></div>
           <button class="btn sm" data-a="up" data-i="${i}" ${i===0?'disabled':''}>▲</button><button class="btn sm" data-a="down" data-i="${i}" ${i===S.slides.length-1?'disabled':''}>▼</button><button class="btn sm dn" data-a="del" data-i="${i}">🗑</button></div>
           ${openId===s.id?`<div class="cdb">${body(s,i)}</div>`:''}</div>`).join('')}</div>
-        <div class="sec"><h2>إضافة شريحة</h2><div class="add">${Object.keys(TYPES).map(t=>`<button data-a="add" data-t="${t}"><i>${TYPES[t][0]}</i>${TYPES[t][1]}</button>`).join('')}</div></div>
+        <div class="sec"><h2>إضافة شريحة إلى «${esc(S.name)}»</h2><div class="add">${Object.keys(TYPES).map(t=>`<button data-a="add" data-t="${t}"><i>${TYPES[t][0]}</i>${TYPES[t][1]}</button>`).join('')}</div></div>
       </div>
     </div>
-  </div>
-  <div class="pub"><div class="in"><button class="btn pri" data-a="publish">📡 نشر إلى الشاشة</button></div></div>`;
+  </div>`+pubBar();
   mountPreview();bindMaps()}
 function bindMaps(){document.querySelectorAll('.mapb').forEach(mb=>{const i=+mb.dataset.map,s=SEC().slides[i];let drag=null,moved=false,x0,y0;
   mb.addEventListener('pointerdown',e=>{const p=e.target.closest('.pn');x0=e.clientX;y0=e.clientY;moved=false;drag=p?+p.dataset.pin:-1;if(p){mb.setPointerCapture(e.pointerId);e.preventDefault()}});
@@ -245,6 +272,10 @@ app.addEventListener('input',e=>{const t=e.target;
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset.city!==undefined){const c=M.cities.find(x=>x.n===t.value);if(!c)return;SEC().slides[+t.dataset.city].pins.push({n:c.n,x:c.x/M.w,y:c.y/M.h});touch();render()}});
 app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='login')return login();
+  if(a==='dzsec'){cur=+b.dataset.i;return render()}
+  if(a==='open-sec'){return goPage('sec-'+b.dataset.k)}
+  if(a==='open-page'){return goPage(b.dataset.p)}
+  if(a==='back'){return goPage('')}
   if(!D)return;const S=SEC();
   if(a==='logout'){if(await ask('تسجيل الخروج؟'))Cloud.auth.signOut();return}
   if(a==='publish')return publish();
