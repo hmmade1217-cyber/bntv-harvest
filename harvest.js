@@ -132,7 +132,7 @@ function mount(host,opts){
     let swapAt=540,end=1100;
     if(kind==='wipe')o.innerHTML='<i></i><i></i>';
     if(kind==='arch'){const w=Math.round(W*1.13);o.innerHTML=`<i style="width:${w}px;left:${(W-w)/2}px;border-radius:${w/2}px ${w/2}px 0 0"></i><i style="width:${w}px;left:${(W-w)/2}px;border-radius:${w/2}px ${w/2}px 0 0"></i>`;swapAt=560}
-    if(kind==='stripes'){o.innerHTML=[1,0,3,2,5,4].map(i=>sec(D,i).color).map((c,j)=>`<i style="background:${c};right:${j*100/6}%;animation-delay:${j*45}ms"></i>`).join('');swapAt=700;end=1260}
+    if(kind==='stripes'){o.innerHTML=[1,0,3,2,5,4].map(i=>sec(D,i).color).map((c,j)=>`<i style="background:${c};right:${j*100/6}%;animation-delay:${j*45}ms"></i>`).join('');swapAt=730;end=1500}
     st.appendChild(o);
     setTimeout(()=>{fn();const v=[...st.querySelectorAll('.view')].pop();if(v){v.classList.add('hold');st.querySelectorAll('.view.out').forEach(x=>x.remove());setTimeout(()=>v.classList.remove('hold'),120)}},swapAt);
     setTimeout(()=>{o.remove();busy=false},end)}

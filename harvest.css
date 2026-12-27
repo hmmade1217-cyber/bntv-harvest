@@ -159,8 +159,8 @@
 .tx-arch i:first-child{background:var(--b)}
 .tx-arch i:last-child{animation-delay:90ms}
 @keyframes txa{0%{transform:translate3d(0,1320px,0)}45%,55%{transform:translate3d(0,-760px,0)}100%{transform:translate3d(0,-2520px,0)}}
-.tx-stripes i{top:0;bottom:0;width:calc(100% / 6 + 1px);animation:txs 1000ms cubic-bezier(.7,0,.3,1) both}
-@keyframes txs{0%{transform:translate3d(0,101%,0)}45%,55%{transform:translate3d(0,0,0)}100%{transform:translate3d(0,-101%,0)}}
+.tx-stripes i{top:0;bottom:0;width:calc(100% / 6 + 1px);animation:txs 1250ms cubic-bezier(.7,0,.3,1) both}
+@keyframes txs{0%{transform:translate3d(0,101%,0)}36%,64%{transform:translate3d(0,0,0)}100%{transform:translate3d(0,-101%,0)}}
 
 /* slide exit */
 .out{animation:fade .35s reverse both}
