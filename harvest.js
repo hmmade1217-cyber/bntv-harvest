@@ -86,6 +86,10 @@ function mount(host,opts){
         return `<div class="tile ${done[i]?'done':''} ${c?'':'empty'}" data-s="${i}" data-k="t-${s.key}" style="--sp:${sp};--c:${s.color};--t:${s.ink};${ic?`--icm:url(${ic});`:''}animation-delay:${.15+j*.08}s"><div class="ic"${ic?'':' style="background:none;-webkit-mask:none;mask:none"'}>${ic?'':ICONS[s.icon]||''}</div><div class="nm"><small>الحصاد</small><b>${esc(s.name)}</b></div><span class="cnt">${c}</span></div>`}).join('')}</div>`,'v-home');
     applyAll(st,n,D.homeLayout||null);applyPos(st.querySelector('.bn'),null);
   }
+  function renderCard(){const i=S.si,s=sec(D,i),ic=ICP[s.icon];
+    const n=swap(`<div class="head a" data-k="head"><div class="story"></div>${strip6().replace(' data-k="o-strip"','')}<b>${esc(D.title||'حصاد العام 2026')}</b></div>
+      <div class="sc-tile a" data-k="sc-tile" style="--c:${s.color};--t:${s.ink};${ic?`--icm:url(${ic});`:''}"><div class="ic"${ic?'':' style="background:none;-webkit-mask:none;mask:none"'}>${ic?'':ICONS[s.icon]||''}</div><div class="nm"><small>الحصاد</small><b>${esc(s.name)}</b></div></div>`,'v-home v-sec');
+    applyAll(st,n,D.homeLayout||null);applyPos(st.querySelector('.bn'),null)}
   /* slides */
   /* geometry taken from the designer's PSDs (2304x960) */
   const MAPA=[0.0012233,-0.11203,0.00126469,-0.069571]; // map-data → img/libya.png, fitted on the designer's 14 pins
@@ -103,6 +107,9 @@ function mount(host,opts){
     if(sl.type==='cards'){const it=(sl.items||[]).slice(0,3);
       body=`<div class="cz t-cards"><div class="cw">${it.length?`<div class="row" data-k="row">${it.map((c,j)=>{const ci=(c.color!=null?c.color:j)%CARDC.length,cc=cardC(D,ci);return `<div class="card a d${j+1}" data-k="c${j}" style="--c:${cc.bg};--t:${cc.ink};--bd:${cc.badge};--bdt:${cc.btxt}"><span class="no">0${j+1}</span><b>${esc(c.title)}</b>${c.desc?`<span>${esc(c.desc)}</span>`:''}</div>`}).join('')}</div>`:''}
         ${sl.barLabel||sl.barPct?`<div class="bar a d4" data-k="bar"><div class="bh"><b>${esc(sl.barLabel||'')}</b><span>%${+sl.barPct||0}</span></div><div class="tr"><i style="width:${Math.max(0,Math.min(100,+sl.barPct||0))}%"></i></div></div>`:''}</div></div>`}
+    if(sl.type==='video'){
+      body=`<div class="cz t-video"><div class="vf a d1 full-${sl.full||'all'}" data-k="vf"><div class="im" style="${sl.img?`background-image:url('${sl.img}')`:''}"></div>${sl.img?'':'<div class="ph">ضع صورة الفيديو من موقع التحرير</div>'}
+        <div class="play"><i></i></div>${sl.title?`<div class="vt">${esc(sl.title)}</div>`:''}</div></div>`}
     const st=sl.strip?`<span class="kc">${esc(sl.strip)}</span>`:'<span class="kw" data-w="الحصاد">الحصاد</span><br><span class="kw" data-w="'+esc(s.name)+'">'+esc(s.name)+'</span>';
     return `<div class="side" data-k="side"><div class="yr"><i></i><span>${esc(D.title||'حصاد العام 2026')}</span></div><div class="tt">${st}</div><div class="ico">${ICONS[s.icon]||''}</div><div class="dots"><i></i><b></b></div></div>${body}`;
   }
@@ -110,16 +117,17 @@ function mount(host,opts){
     const i=S.si,k=S.k,s=sec(D,i),list=slides(i),sl=list[k];if(!sl)return home();
     const n=swap(slideHTML(s,sl,i,k,list.length),'v-slide pl-'+(sl.side||'left')+(cont?' cont':''));
     n.style.setProperty('--sc',s.color);n.style.setProperty('--sct',s.ink);const df=s;n.style.setProperty('--sl',df.light||s.color);n.style.setProperty('--acc',df.acc||s.color);n.style.setProperty('--dot',df.dot||'#FE2132');n.style.setProperty('--icbg',df.icbg||'rgba(0,0,0,.2)');kash(n);document.fonts&&document.fonts.ready.then(()=>kash(n));applyAll(st,n,layoutOf(D,sl));fixView(n);requestAnimationFrame(()=>fixView(n));document.fonts&&document.fonts.ready.then(()=>fixView(n));
+    if(S.vz&&sl.type==='video')n.classList.add('vz');
     const num=n.querySelector('.n[data-to]');if(num){const to=+num.dataset.to,d=+num.dataset.d;let t0=performance.now()+300;const f=t=>{if(!num.isConnected)return;if(num.closest('.hold')){t0=t+300;return requestAnimationFrame(f)}const q=Math.max(0,Math.min(1,(t-t0)/1700)),e=1-Math.pow(1-q,3);num.textContent=fmt(to*e,d);if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
   }
   /* ---- transitions between stories: wipe / arch / stripes, in rotation ---- */
   const TX=['wipe','arch','stripes'];let txn=0,busy=false;
   const PAL=['#00B6D3','#FF6038','#FE2132','#00B07F','#EBECDC','#002489'];
-  function txColors(){if(S.v==='slide'){const d=sec(D,S.si);return [d.color||'#FE2132',d.light||'#fff']}return ['#FE2132','#EBECDC']}
+  function txColors(){if(S.v==='slide'||S.v==='sec'){const d=sec(D,S.si);return [d.color||'#FE2132',d.light||'#fff']}return ['#FE2132','#EBECDC']}
   function go(fn,cont){
     if(opts.preview){fn();return}
     if(busy)return;busy=true;
-    const kind=TX[txn++%TX.length],W=cont?1734:2304,[a,b]=txColors();
+    const kind=TX[txn++%TX.length],W=cont?1683:2304,[a,b]=txColors();
     const o=document.createElement('div');o.className='tx tx-'+kind;o.style.width=W+'px';o.style.setProperty('--a',a);o.style.setProperty('--b',b);
     let swapAt=540,end=1100;
     if(kind==='wipe')o.innerHTML='<i></i><i></i>';
@@ -128,32 +136,42 @@ function mount(host,opts){
     st.appendChild(o);
     setTimeout(()=>{fn();const v=[...st.querySelectorAll('.view')].pop();if(v){v.classList.add('hold');st.querySelectorAll('.view.out').forEach(x=>x.remove());setTimeout(()=>v.classList.remove('hold'),120)}},swapAt);
     setTimeout(()=>{o.remove();busy=false},end)}
-  function render(){if(S.v==='open')renderOpen();else if(S.v==='home')renderHome();else renderSlide(false)}
+  function render(){if(S.v==='open')renderOpen();else if(S.v==='home')renderHome();else if(S.v==='sec')renderCard();else renderSlide(false)}
   /* navigation */
-  function home(){if(busy)return;if(S.v==='slide')done[S.si]=1;S.v='home';go(renderHome)}
+  function home(){if(busy)return;if(S.v==='slide'||S.v==='sec')done[S.si]=1;S.v='home';go(renderHome)}
+  /* section title card (PSD «02 – قوائم التنقل»: one big tile of the file) */
+  function card(i){if(busy||i==null||!slides(i).length)return;S={v:'sec',si:i,k:0};go(renderCard)}
   function open(i,k){if(busy||!slides(i).length)return;S={v:'slide',si:i,k:k||0};go(()=>renderSlide(false))}
+  const seq=()=>visible().filter(i=>slides(i).length);
+  function nextFile(){const q=seq(),at=q.indexOf(S.si);done[S.si]=1;const nx=q.slice(at+1).find(i=>!done[i]);return nx!=null?card(nx):home()}
+  const curSl=()=>S.v==='slide'&&slides(S.si)[S.k];
+  function vzSet(on){S.vz=on;const v=[...st.querySelectorAll('.view:not(.out)')].pop();if(v)v.classList.toggle('vz',on)}
   function next(){if(busy)return;
-    if(S.v==='open')return home();
-    if(S.v==='home'){const vis=visible().filter(i=>slides(i).length);const nx=vis.find(i=>!done[i]);return nx!=null?open(nx):null}
-    if(S.k<slides(S.si).length-1){S.k++;go(()=>renderSlide(true),true)}else home()}
+    if(S.v==='open'){const q=seq();return q.length?card(q[0]):home()}
+    if(S.v==='home'){const nx=seq().find(i=>!done[i]);return nx!=null?card(nx):null}
+    if(S.v==='sec')return open(S.si,0);
+    const sl=curSl();if(sl&&sl.type==='video'&&!S.vz)return vzSet(true);
+    if(S.k<slides(S.si).length-1){S.k++;S.vz=false;go(()=>renderSlide(true),true)}else nextFile()}
   function prev(){if(busy)return;
     if(S.v==='home'){S.v='open';return go(renderOpen)}
-    if(S.v==='slide'){if(S.k>0){S.k--;go(()=>renderSlide(true),true)}else home()}}
+    if(S.v==='sec')return home();
+    if(S.v==='slide'){if(S.vz)return vzSet(false);if(S.k>0){S.k--;go(()=>renderSlide(true),true)}else card(S.si)}}
   /* input */
   let x0=0,y0=0;
   st.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY});
   st.addEventListener('pointerup',e=>{if(opts.edit)return;const k=st.getBoundingClientRect().width/2304||1;const dx=(e.clientX-x0)/k,dy=(e.clientY-y0)/k;
     if(Math.abs(dx)>110&&Math.abs(dx)>Math.abs(dy)*1.3){return dx>0?next():prev()}
     if(Math.hypot(dx,dy)>25)return;
-    if(S.v==='open')return home();
-    if(S.v==='home'){const t=e.target.closest('.tile[data-s]');if(t)open(+t.dataset.s);return}
-    if(S.v==='slide')next()});
+    if(S.v==='open')return next();
+    if(S.v==='home'){const t=e.target.closest('.tile[data-s]');if(t)card(+t.dataset.s);return}
+    next()});
   function opening(){S={v:'open',si:0,k:0};renderOpen()}
-  function nth(n){const vis=visible();const i=vis[n-1];if(i==null||!slides(i).length)return;if(S.v==='slide'&&S.si===i&&S.k===0)return;open(i)}
+  function nth(n){const vis=visible();const i=vis[n-1];if(i==null||!slides(i).length)return;if(S.v==='sec'&&S.si===i)return;card(i)}
+  function secCard(i){S={v:'sec',si:i,k:0};renderCard()}
   function set(d){D=d||D;applyTheme(st,D);if(S.v==='slide'&&!slides(S.si)[S.k])S={v:'home',si:0,k:0};render()}
   function show(i,k){S={v:'slide',si:i,k:k||0};renderSlide(false)}
   render();
-  return {set,next,prev,home,open,show,nth,opening,root:st,state:()=>Object.assign({},S),destroy(){ro.disconnect();st.remove()}};
+  return {set,next,prev,home,open,show,nth,opening,secCard,card,root:st,state:()=>Object.assign({},S),destroy(){ro.disconnect();st.remove()}};
 }
 window.BNHarvest={layoutOf,fixView,applyPos,applyTheme,THV,THK,cardC,TALL:/[?&]size=1080\b/.test(location.search),mount,DEF,ICONS,CARDC};
 })();
