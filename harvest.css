@@ -164,3 +164,6 @@
 
 /* slide exit */
 .out{animation:fade .35s reverse both}
+
+/* removed at the user's request: the words «حصاد العام 2026» everywhere, and the top-left «القصة الكاملة» logo */
+.v-open .sub,.v-home .head b,.side .yr span,.hv .bn{display:none!important}

@@ -236,7 +236,7 @@ function render(){
   if(!user)return renderLogin();if(!D){app.innerHTML='<div class="login"><p>⏳</p></div>';return}
   if(page==='files'){
     app.innerHTML=topBar()+`<div class="wrap">
-      <div class="sec"><div class="box"><label class="f">العنوان العام<input data-title value="${esc(D.title)}"></label></div></div>
+      <div class="sec"><div class="box"><label class="f">العنوان العام (لا يظهر على الشاشة)<input data-title value="${esc(D.title)}"></label></div></div>
       <div class="sec"><h2>نظرة عامة على الملفات — أو اختر ملفاً من القائمة أعلاه</h2><div class="files">${DEF.map((x,i)=>{const s=D.sections[i],c=Object.assign({},x,secCol(x));
         return `<button class="fc ${s.on===false?'off':''}" style="--c:${c.color};--t:${c.ink}" data-a="open-sec" data-k="${x.key}"><small>الحصاد</small><b>${esc(s.name||x.name)}</b>
           <span class="cnt">${s.slides.length?s.slides.length+' شريحة':'لا توجد شرائح بعد'}${s.on===false?' · مخفي عن الشاشة':''}</span>
