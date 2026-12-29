@@ -275,3 +275,6 @@
 .t-post .po-k{display:inline-flex;align-items:center;white-space:nowrap}
 .t-stat .st-ic{display:flex;gap:22px;justify-content:center;margin-bottom:34px}
 .t-stat .st-ic .soc{width:84px;height:84px}
+
+.tile.nar{padding:0 22px;gap:14px}
+.tile.nar .nm b{white-space:normal;line-height:42px;word-spacing:100vw}

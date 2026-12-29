@@ -51,5 +51,6 @@ window.BNHarvestDemo=function(){id=0;return {title:'حصاد العام 2026',se
   S({type:'totals',a:{pre:'أكثر من',value:450,unit:'مليون',label:'مشاهدة'},b:{value:880,unit:'ألف',label:'متابع'},routeLabel:'الوصول',route:'بنغازي|طرابلس|العواصم العربية',ageFrom:18,ageTo:44,ageLabel:'الفئة الأكثر متابعة: الشباب'}),
   S({type:'statement',quote:true,title:'الأرقام لا تصنع التاريخ وحدها..\nلكنها حين تأتي من نبض الناس، تصبح شهادة',body:'تلفزيون بنغازي.. من بنغازي إلى العالم، وللحكاية بقية',logo:true}),
   S({type:'video',title:'',img:null,full:'all'})]}
+ ,{key:'maydani',name:'تغطيات ميدانية',pre:'',on:true,slides:[]}
 ]}};
 })();
