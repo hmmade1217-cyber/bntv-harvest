@@ -40,14 +40,14 @@ window.BNHarvestDemo=function(){id=0;return {title:'حصاد العام 2026',se
   S({type:'video',title:'',img:IMG('askari'),full:'all'})]}
 ,
  {key:'media',name:'قصة الميديا',pre:'',on:true,slides:[
-  S({type:'statement',kicker:'منذ فبراير 2026',title:'أقل من عام على الانطلاق..\nوتلفزيون بنغازي يعلن حضوره بالأرقام',body:'حضورٌ يبدأ من بنغازي.. ولا يقف عند حدودها'}),
-  S({type:'platform',name:'فيسبوك',tag:'المنافسة اليومية',main:{pre:'أكثر من',value:373,decimals:0,unit:'مليون',label:'مشاهدة'},side:[{kind:'num',value:700,unit:'ألف',label:'متابع'}],months:[3,7],monthsLabel:'ذروة التفاعل: مارس ويوليو'}),
-  S({type:'platform',name:'تيك توك',tag:'قفزة تجاوزت التوقعات',main:{value:40,decimals:0,unit:'مليون',label:'مشاهدة'},side:[{kind:'ring',value:95,label:'عبر صفحة «لك»'},{kind:'num',value:77,unit:'ألف',label:'متابع جديد'}]}),
-  S({type:'post',frame:'phone',kicker:'تيك توك · الأعلى مشاهدة',title:'تحقيق «السم في كل قضمة»',value:681,unit:'ألف',label:'مشاهدة'}),
-  S({type:'platform',name:'إنستغرام',tag:'الصورة تسبق الكلمة',main:{pre:'أكثر من',value:33,decimals:0,unit:'مليون',label:'مشاهدة'},side:[{kind:'num',pre:'أكثر من',value:33,unit:'ألف',label:'متابع'}]}),
-  S({type:'post',frame:'phone',kicker:'إنستغرام · الأبرز',title:'فرانكي دي يونغ\nيثني على منتخب المغرب',value:620,unit:'ألف',label:'مشاهدة'}),
-  S({type:'platform',name:'يوتيوب',tag:'حيث تُكسب الثقة',main:{value:6,decimals:0,unit:'ملايين',label:'مشاهدة'},side:[{kind:'num',value:10,unit:'دقائق',label:'متوسط مدة المشاهدة'},{kind:'num',value:27,unit:'ألف',label:'مشترك'}]}),
-  S({type:'post',frame:'wide',kicker:'يوتيوب · الأعلى مشاهدة',title:'الحلقة الأولى من\nمسلسل «القرار»',value:547,unit:'ألف',label:'مشاهدة'}),
+  S({type:'statement',icons:['facebook','tiktok','instagram','youtube'],kicker:'منذ فبراير 2026',title:'أقل من عام على الانطلاق..\nوتلفزيون بنغازي يعلن حضوره بالأرقام',body:'حضورٌ يبدأ من بنغازي.. ولا يقف عند حدودها'}),
+  S({type:'platform',icon:'facebook',name:'فيسبوك',tag:'المنافسة اليومية',main:{pre:'أكثر من',value:373,decimals:0,unit:'مليون',label:'مشاهدة'},side:[{kind:'num',value:700,unit:'ألف',label:'متابع'}],months:[3,7],monthsLabel:'ذروة التفاعل: مارس ويوليو'}),
+  S({type:'platform',icon:'tiktok',name:'تيك توك',tag:'قفزة تجاوزت التوقعات',main:{value:40,decimals:0,unit:'مليون',label:'مشاهدة'},side:[{kind:'ring',value:95,label:'عبر صفحة «لك»'},{kind:'num',value:77,unit:'ألف',label:'متابع جديد'}]}),
+  S({type:'post',icon:'tiktok',frame:'phone',kicker:'تيك توك · الأعلى مشاهدة',title:'تحقيق «السم في كل قضمة»',value:681,unit:'ألف',label:'مشاهدة'}),
+  S({type:'platform',icon:'instagram',name:'إنستغرام',tag:'الصورة تسبق الكلمة',main:{pre:'أكثر من',value:33,decimals:0,unit:'مليون',label:'مشاهدة'},side:[{kind:'num',pre:'أكثر من',value:33,unit:'ألف',label:'متابع'}]}),
+  S({type:'post',icon:'instagram',frame:'phone',kicker:'إنستغرام · الأبرز',title:'فرانكي دي يونغ\nيثني على منتخب المغرب',value:620,unit:'ألف',label:'مشاهدة'}),
+  S({type:'platform',icon:'youtube',name:'يوتيوب',tag:'حيث تُكسب الثقة',main:{value:6,decimals:0,unit:'ملايين',label:'مشاهدة'},side:[{kind:'num',value:10,unit:'دقائق',label:'متوسط مدة المشاهدة'},{kind:'num',value:27,unit:'ألف',label:'مشترك'}]}),
+  S({type:'post',icon:'youtube',frame:'wide',kicker:'يوتيوب · الأعلى مشاهدة',title:'الحلقة الأولى من\nمسلسل «القرار»',value:547,unit:'ألف',label:'مشاهدة'}),
   S({type:'totals',a:{pre:'أكثر من',value:450,unit:'مليون',label:'مشاهدة'},b:{value:880,unit:'ألف',label:'متابع'},routeLabel:'الوصول',route:'بنغازي|طرابلس|العواصم العربية',ageFrom:18,ageTo:44,ageLabel:'الفئة الأكثر متابعة: الشباب'}),
   S({type:'statement',quote:true,title:'الأرقام لا تصنع التاريخ وحدها..\nلكنها حين تأتي من نبض الناس، تصبح شهادة',body:'تلفزيون بنغازي.. من بنغازي إلى العالم، وللحكاية بقية',logo:true}),
   S({type:'video',title:'',img:null,full:'all'})]}

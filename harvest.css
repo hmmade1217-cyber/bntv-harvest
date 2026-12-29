@@ -266,3 +266,12 @@
 
 /* removed at the user's request: the words «حصاد العام 2026» everywhere, and the top-left «القصة الكاملة» logo */
 .v-open .sub,.v-home .head b,.side .yr,.hv .bn{display:none!important}
+
+/* social platform icons */
+.soc{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;background:var(--sb);width:78px;height:78px;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.soc svg{width:52%;height:52%}
+.t-plat .soc.pf-lg{width:78px;height:78px}
+.soc.sm{width:34px;height:34px;box-shadow:none;margin-inline-end:10px;vertical-align:middle}
+.t-post .po-k{display:inline-flex;align-items:center;white-space:nowrap}
+.t-stat .st-ic{display:flex;gap:22px;justify-content:center;margin-bottom:34px}
+.t-stat .st-ic .soc{width:84px;height:84px}
