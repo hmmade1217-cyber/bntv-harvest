@@ -6,7 +6,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const M=window.LIBYA_MAP,DEF=BNHarvest.DEF,CARDC=BNHarvest.CARDC;
-const TYPES={headline:['📰','عنوان وصورة'],number:['🔢','رقم كبير'],map:['📍','خريطة'],cards:['🗂','بطاقات ونسبة'],video:['🎬','فيديو (صورة تُستبدل بالفيديو في المونتاج)']};
+const TYPES={headline:['📰','عنوان وصورة'],platform:['📱','منصة (أرقام)'],post:['🔥','المنشور الأبرز'],totals:['📊','الحصيلة'],statement:['💬','افتتاحية / ختام'],number:['🔢','رقم كبير'],map:['📍','خريطة'],cards:['🗂','بطاقات ونسبة'],video:['🎬','فيديو (صورة تُستبدل بالفيديو في المونتاج)']};
 const uid=()=>Math.random().toString(36).slice(2,10);
 let D=null,user=null,cur=0,openId=null,status='',saveT=null,dirty=false,pv=null,full=null;
 function toast(t,ms=2600){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms)}
@@ -16,6 +16,11 @@ function ask(msg,yes='نعم'){return new Promise(r=>{const d=document.createEle
 function pickImage(){return new Promise(r=>{const i=$('#pick');i.value='';i.onchange=async()=>{const f=i.files[0];if(!f)return r(null);toast('⏳ جارٍ تجهيز الصورة…');r(await fileToImage(f))};i.click()})}
 function blank(){return {title:'حصاد العام 2026',sections:DEF.map(s=>({key:s.key,name:s.name,on:s.key!=='kharji',slides:[]}))}}
 function newSlide(t){const b={id:uid(),type:t,side:'left',strip:''};
+  const M=()=>({pre:'',value:'',decimals:0,unit:'',label:''});
+  if(t==='platform')Object.assign(b,{name:'',tag:'',logo:null,main:M(),side:[Object.assign(M(),{kind:'num'}),Object.assign(M(),{kind:'num'})],months:[],monthsLabel:''});
+  if(t==='post')Object.assign(b,{frame:'phone',kicker:'',title:'',value:'',decimals:0,unit:'',label:'',img:null});
+  if(t==='totals')Object.assign(b,{a:M(),b:M(),routeLabel:'',route:'',ageFrom:'',ageTo:'',ageLabel:'',ageUnit:'سنة'});
+  if(t==='statement')Object.assign(b,{kicker:'',title:'',body:'',quote:false,logo:false});
   if(t==='headline')Object.assign(b,{title:'',body:'',img:null});
   if(t==='number')Object.assign(b,{title:'',value:0,decimals:0,unit:''});
   if(t==='map')Object.assign(b,{title:'',pins:[]});
@@ -104,6 +109,13 @@ const REG={
   row:{n:'كل البطاقات',g:[...CARD(true),COLS(['--t','نص البطاقات'])]},
   bar:{n:'شريط النسبة',g:[{g:'الفريم',f:[px('--bw','العرض',990),px('--bh','الارتفاع',232),px('--br','استدارة الزوايا العلوية',66),px('--brb','استدارة الزوايا السفلية',0),px('--bgap','المسافة فوق الشريط',41.5),px('--bpt','هامش أعلى',44),px('--bpr','هامش يمين',54),px('--bpl','هامش يسار',54)]},
     {g:'مسار النسبة',f:[px('--tkh','السماكة',38),px('--tkr','الاستدارة',19),px('--tkg','المسافة عن العنوان',26)]},{g:'النص',f:[px('--fs','حجم العنوان',39.6),px('--fs2','حجم النسبة',46.3),sel('--ff','نوع الخط',FONTS),sel('--fw','الوزن',WEIGHTS)]},COLS(['--plate','الفريم'],['--txt','النص'],['--acc','التعبئة'],['--track','المسار'])]},
+  'pf-h':{n:'رأس المنصة',g:[{g:'النص',f:[px('--fs','حجم اسم المنصة',56)]},COLS(['--plate','الفريم'],['--txt','النص'],['--acc','الشعار والوسم'],['--tab','الشريط الأحمر'])]},
+  'pf-m':{n:'الرقم الرئيسي',g:[{g:'النص',f:[px('--fs','حجم الرقم',196)]},COLS(['--ncol','الرقم'],['--acc','الوحدة والأشهر'],['--txt','الوصف'])]},
+  'pf-s0':{n:'البطاقة الجانبية 1',g:[{g:'النص',f:[px('--fs','حجم الرقم',76)]},COLS(['--plate','البطاقة'],['--acc','اللون المميز'])]},'pf-s1':{n:'البطاقة الجانبية 2',g:[{g:'النص',f:[px('--fs','حجم الرقم',76)]},COLS(['--plate','البطاقة'],['--acc','اللون المميز'])]},
+  'po-d':{n:'إطار المنشور',g:[COLS(['--acc','الحافة وزر التشغيل'])]},'po-t':{n:'نص المنشور',g:[{g:'النص',f:[px('--fs','حجم العنوان',44)]},COLS(['--plate','الفريم'],['--txt','النص'],['--acc','اللون المميز'])]},
+  'to-a':{n:'الرقم الأول',g:[{g:'النص',f:[px('--fs','حجم الرقم',138)]},COLS(['--plate','الفريم'],['--acc','الوحدة'])]},'to-b':{n:'الرقم الثاني',g:[{g:'النص',f:[px('--fs','حجم الرقم',138)]},COLS(['--plate','الفريم'],['--acc','الوحدة'])]},
+  'to-r':{n:'الوصول',g:[COLS(['--acc','اللون المميز'],['--txt','النص'])]},'to-g':{n:'الفئة العمرية',g:[COLS(['--acc','اللون المميز'],['--txt','النص'])]},
+  'st-k':{n:'السطر الصغير',g:[COLS(['--acc','الخلفية'])]},'st-t':{n:'النص الرئيسي',g:[{g:'النص',f:[px('--fs','الحجم',70),sel('--ff','نوع الخط',FONTS)]},COLS(['--txt','النص'])]},'st-b':{n:'النص الثاني',g:[{g:'النص',f:[px('--fs','الحجم',38)]},COLS(['--logo','النص'])]},'st-l':{n:'الشعار',g:[COLS(['--logo','الشعار'])]},
   vf:{n:'إطار الفيديو',g:[{g:'الإطار',f:[px('--vx','البعد من اليسار',362),px('--vy','البعد من الأعلى',216),px('--vw','العرض',935),px('--vh','الارتفاع',526),px('--vr','الاستدارة',46),px('--abw','سماكة الإطار',5)]},{g:'العنوان',f:[px('--fs','حجم الخط',40)]},COLS(['--acc','الإطار وزر التشغيل'])]},
   'sc-tile':{n:'بطاقة الملف',g:[COLS(['--c','البطاقة'],['--t','النص'])]},
   side:{n:'الشريط الجانبي',g:[COLS(['--sc','الشريط'],['--sct','النص'],['--sl','الحواف والشارة'])]},
@@ -203,11 +215,28 @@ function body(s,i){const p=`slides.${i}`;let h='';
       <input data-k="${p}.items.${j}.title" value="${esc(c.title)}" placeholder="العنوان (الطرق والجسور)"><input data-k="${p}.items.${j}.desc" value="${esc(c.desc)}" placeholder="الوصف (إنجاز 1,200 كم من الطرق)"></div>`).join('')}
     <div class="row">${(s.items||[]).length<3?`<button class="btn sm" data-a="itadd" data-i="${i}">＋ بطاقة</button>`:''}${(s.items||[]).length>1?`<button class="btn sm dn" data-a="itdel" data-i="${i}">− حذف آخر بطاقة</button>`:''}</div>
     <div class="g2">${F('عنوان شريط النسبة',p+'.barLabel',{ph:'نسبة إنجاز المشاريع'})}${F('النسبة %',p+'.barPct',{num:1})}</div>`;
+  const MF=(k,lab)=>`<div class="item"><b>${lab}</b><div class="g2">${F('قبل الرقم (مثل: أكثر من)',k+'.pre')}${F('الرقم',k+'.value',{num:1})}</div><div class="g2">${F('الوحدة (مليون / ألف …)',k+'.unit')}${F('الوصف (مشاهدة / متابع …)',k+'.label')}</div>${F('خانات عشرية',k+'.decimals',{num:1})}</div>`;
+  if(s.type==='platform'){s.side=s.side||[];while(s.side.length<2)s.side.push({kind:'num',pre:'',value:'',unit:'',label:''});const mo=(s.months||[]).map(Number);
+    h=`<div class="g2">${F('اسم المنصة',p+'.name',{ph:'فيسبوك'})}${F('وسم صغير (اختياري)',p+'.tag',{ph:'المنافسة اليومية'})}</div>
+    <label class="f">شعار المنصة (اختياري — ارفع الشعار الرسمي)</label>${imgF(p+'.logo')}
+    ${MF(p+'.main','الرقم الرئيسي')}
+    ${[0,1].map(j=>`<div class="item"><div class="row" style="justify-content:space-between"><b>بطاقة جانبية ${j+1}</b><div class="seg2" style="max-width:260px"><button class="${(s.side[j].kind||'num')==='num'?'on':''}" data-a="pkind" data-i="${i}" data-j="${j}" data-v="num">رقم</button><button class="${s.side[j].kind==='ring'?'on':''}" data-a="pkind" data-i="${i}" data-j="${j}" data-v="ring">دائرة نسبة %</button></div></div>
+      <div class="g2">${s.side[j].kind==='ring'?'':F('قبل الرقم',p+'.side.'+j+'.pre')}${F(s.side[j].kind==='ring'?'النسبة %':'الرقم',p+'.side.'+j+'.value',{num:1})}</div><div class="g2">${s.side[j].kind==='ring'?'':F('الوحدة',p+'.side.'+j+'.unit')}${F('الوصف',p+'.side.'+j+'.label')}</div></div>`).join('')}
+    <div class="item"><b>أشهر الذروة (اختياري)</b><div class="row" style="flex-wrap:wrap;gap:6px">${['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'].map((m,j)=>`<button class="btn sm ${mo.includes(j+1)?'pri':''}" data-a="pmon" data-i="${i}" data-v="${j+1}">${m}</button>`).join('')}</div>${F('نص تحت الأشهر',p+'.monthsLabel',{ph:'ذروة التفاعل: مارس ويوليو'})}</div>`}
+  if(s.type==='post')h=`${imgF(p+'.img')}
+    <label class="f">شكل الإطار<div class="seg2"><button class="${(s.frame||'phone')==='phone'?'on':''}" data-a="pframe" data-i="${i}" data-v="phone">هاتف (عمودي)</button><button class="${s.frame==='wide'?'on':''}" data-a="pframe" data-i="${i}" data-v="wide">شاشة (عريض)</button></div></label>
+    ${F('السطر الصغير',p+'.kicker',{ph:'تيك توك · الأعلى مشاهدة'})}${F('العنوان',p+'.title',{ta:1,rows:2})}
+    <div class="g2">${F('الرقم',p+'.value',{num:1})}${F('الوحدة',p+'.unit',{ph:'ألف'})}</div>${F('الوصف',p+'.label',{ph:'مشاهدة'})}`;
+  if(s.type==='totals')h=`${MF(p+'.a','الرقم الأول')}${MF(p+'.b','الرقم الثاني')}
+    <div class="item"><b>الوصول</b>${F('العنوان الصغير',p+'.routeLabel',{ph:'الوصول'})}${F('المحطات (افصل بينها بـ | )',p+'.route',{ph:'بنغازي|طرابلس|العواصم العربية'})}</div>
+    <div class="item"><b>الفئة العمرية</b>${F('العنوان الصغير',p+'.ageLabel',{ph:'الفئة الأكثر متابعة: الشباب'})}<div class="g2">${F('من',p+'.ageFrom',{num:1})}${F('إلى',p+'.ageTo',{num:1})}</div></div>`;
+  if(s.type==='statement')h=`${F('السطر الصغير (اختياري)',p+'.kicker',{ph:'منذ فبراير 2026'})}${F('النص الرئيسي',p+'.title',{ta:1,rows:3})}${F('النص الثاني',p+'.body',{ta:1,rows:2})}
+    <div class="row"><button class="btn sm ${s.quote?'pri':''}" data-a="stq" data-i="${i}">” علامة اقتباس</button><button class="btn sm ${s.logo?'pri':''}" data-a="stl" data-i="${i}">شعار «القصة الكاملة» تحت النص</button></div>`;
   if(s.type==='video')h=`${imgF(p+'.img')}<p class="hint">على الشاشة تظهر الصورة داخل إطار مع زر تشغيل. الضغطة التالية (المسطرة) تكبّرها إلى ملء الشاشة. هذه اللقطة هي التي يُلصق فوقها الفيديو الجاهز في المونتاج، والضغطة بعدها تنتقل إلى الملف التالي.</p>
     ${F('عنوان صغير على الصورة (اختياري)',p+'.title',{ph:'مثل: شاهد التقرير'})}
     <label class="f">عند التكبير تملأ الصورة<div class="seg2"><button class="${(s.full||'all')==='all'?'on':''}" data-a="vfull" data-i="${i}" data-v="all">الشاشة كاملة</button><button class="${s.full==='front'?'on':''}" data-a="vfull" data-i="${i}" data-v="front">الواجهة الأمامية فقط</button></div></label>`;
   return h+sideF(p)+F('عنوان الشريط الجانبي (اختياري — بدل اسم الملف)',p+'.strip',{ph:'مثل: الإعمار والمشاريع'})}
-function summary(s){if(s.type==='video')return 'فيديو'+(s.title?': '+s.title:'')+(s.img?'':' — بلا صورة بعد');if(s.type==='number')return (s.title||'رقم')+' — '+(s.value||0)+' '+(s.unit||'');if(s.type==='map')return (s.title||'خريطة')+` (${(s.pins||[]).length} نقاط)`;if(s.type==='cards')return (s.items||[]).map(c=>c.title).filter(Boolean).join(' · ')||'بطاقات';return s.title||'عنوان وصورة'}
+function summary(s){if(s.type==='platform')return (s.name||'منصة')+' — '+((s.main||{}).value||'')+' '+((s.main||{}).unit||'')+' '+((s.main||{}).label||'');if(s.type==='post')return (s.title||'منشور').replace(/\n/g,' ')+' — '+(s.value||'')+' '+(s.unit||'');if(s.type==='totals')return 'الحصيلة — '+((s.a||{}).value||'')+' '+((s.a||{}).unit||'')+' · '+((s.b||{}).value||'')+' '+((s.b||{}).unit||'');if(s.type==='statement')return (s.title||'نص').replace(/\n/g,' ');if(s.type==='video')return 'فيديو'+(s.title?': '+s.title:'')+(s.img?'':' — بلا صورة بعد');if(s.type==='number')return (s.title||'رقم')+' — '+(s.value||0)+' '+(s.unit||'');if(s.type==='map')return (s.title||'خريطة')+` (${(s.pins||[]).length} نقاط)`;if(s.type==='cards')return (s.items||[]).map(c=>c.title).filter(Boolean).join(' · ')||'بطاقات';return s.title||'عنوان وصورة'}
 /* ---------- views ---------- */
 function renderLogin(){if(pv){pv.destroy();pv=null}
   app.innerHTML=`<div class="login"><div class="box"><div class="mk"></div><h2 style="font-size:22px">القصة الكاملة — موقع التحرير</h2><p class="hint">حصاد العام 2026 · تلفزيون بنغازي</p>
@@ -238,7 +267,7 @@ function render(){
     app.innerHTML=topBar()+`<div class="wrap">
       <div class="sec"><div class="box"><label class="f">العنوان العام (لا يظهر على الشاشة)<input data-title value="${esc(D.title)}"></label></div></div>
       <div class="sec"><h2>نظرة عامة على الملفات — أو اختر ملفاً من القائمة أعلاه</h2><div class="files">${DEF.map((x,i)=>{const s=D.sections[i],c=Object.assign({},x,secCol(x));
-        return `<button class="fc ${s.on===false?'off':''}" style="--c:${c.color};--t:${c.ink}" data-a="open-sec" data-k="${x.key}"><small>الحصاد</small><b>${esc(s.name||x.name)}</b>
+        return `<button class="fc ${s.on===false?'off':''}" style="--c:${c.color};--t:${c.ink}" data-a="open-sec" data-k="${x.key}"><small>${esc(s.pre!=null?s.pre:(x.pre!=null?x.pre:'الحصاد'))}</small><b>${esc(s.name||x.name)}</b>
           <span class="cnt">${s.slides.length?s.slides.length+' شريحة':'لا توجد شرائح بعد'}${s.on===false?' · مخفي عن الشاشة':''}</span>
           <ul>${s.slides.slice(0,3).map(sl=>`<li>${TYPES[sl.type][0]} ${esc(summary(sl)).slice(0,46)}</li>`).join('')}${s.slides.length>3?`<li>… و${s.slides.length-3} أخرى</li>`:''}</ul></button>`}).join('')}</div></div>
       <div class="sec"><h2>الشاشة والتصميم</h2><div class="files tools">
@@ -255,11 +284,11 @@ function render(){
     mountPreview();return}
   const S=SEC(),d=Object.assign({},DEF[cur],secCol(DEF[cur]));
   app.innerHTML=topBar()+`<div class="wrap">
-    ${crumb('الحصاد '+esc(S.name),d.color)}
+    ${crumb(esc(((S.pre!=null?S.pre:(d.pre!=null?d.pre:'الحصاد'))+' '+S.name).trim()),d.color)}
     <div class="lay">
       ${previewBox()}
       <div class="sec">
-        <div class="box" style="margin-bottom:10px"><div class="g2"><label class="f">اسم الملف<input data-sname value="${esc(S.name)}"></label>
+        <div class="box" style="margin-bottom:10px"><div class="g2"><label class="f">اسم الملف<input data-sname value="${esc(S.name)}"></label><label class="f">النص الصغير فوق الاسم<input data-spre value="${esc(S.pre!=null?S.pre:(DEF[cur].pre!=null?DEF[cur].pre:'الحصاد'))}" placeholder="بلا نص"></label>
           <label class="f">على الشاشة<div class="seg2"><button class="${S.on!==false?'on':''}" data-a="on" data-v="1">ظاهر</button><button class="${S.on===false?'on':''}" data-a="on" data-v="0">مخفي</button></div></label></div></div>
         <h2>الشرائح (${S.slides.length})</h2>
         <div class="cards">${S.slides.length?'':'<p class="hint">لا توجد شرائح في هذا الملف بعد — أضف أول شريحة من الأسفل.</p>'}${S.slides.map((s,i)=>`<div class="cd ${openId===s.id?'op':''}" id="cd-${s.id}"><div class="cdh"><span class="n" style="background:${d.color};color:${d.ink}">${i+1}</span><div class="t" data-a="tog" data-id="${s.id}"><b>${TYPES[s.type][0]} ${TYPES[s.type][1]} · المذيع ${s.side==='right'?'يمين':'يسار'}</b><span>${esc(summary(s))}</span></div>
@@ -279,6 +308,7 @@ function bindMaps(){document.querySelectorAll('.mapb').forEach(mb=>{const i=+mb.
 app.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.title!==undefined){D.title=t.value;return touch()}
   if(t.dataset.sname!==undefined){SEC().name=t.value;return touch()}
+  if(t.dataset.spre!==undefined){SEC().pre=t.value;return touch()}
   const k=t.dataset.k;if(!k)return;let v=t.value;if(t.dataset.num){v=v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,،\s%]/g,'');v=v===''?'':(isNaN(+v)?v:+v)}
   setK(k,v);touch();const cd=t.closest('.cd');if(cd){const i=[...document.querySelectorAll('.cd')].indexOf(cd),sp=$('.cdh .t span',cd);if(sp&&SEC().slides[i])sp.textContent=summary(SEC().slides[i])}});
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset.city!==undefined){const c=M.cities.find(x=>x.n===t.value);if(!c)return;SEC().slides[+t.dataset.city].pins.push({n:c.n,x:c.x/M.w,y:c.y/M.h});touch();render()}});
@@ -306,6 +336,11 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!
   if(a==='img'){const v=await pickImage();if(v){setK(b.dataset.k,v);touch();render()}return}
   if(a==='imgdel'){setK(b.dataset.k,null);touch();return render()}
   if(a==='pindel'){S.slides[+b.dataset.i].pins.splice(+b.dataset.j,1);touch();return render()}
+  if(a==='pkind'){S.slides[+b.dataset.i].side[+b.dataset.j].kind=b.dataset.v;touch();return render()}
+  if(a==='pmon'){const sl=S.slides[+b.dataset.i],v=+b.dataset.v;sl.months=(sl.months||[]).map(Number);sl.months=sl.months.includes(v)?sl.months.filter(x=>x!==v):sl.months.concat(v);touch();return render()}
+  if(a==='pframe'){S.slides[+b.dataset.i].frame=b.dataset.v;touch();return render()}
+  if(a==='stq'){const sl=S.slides[+b.dataset.i];sl.quote=!sl.quote;touch();return render()}
+  if(a==='stl'){const sl=S.slides[+b.dataset.i];sl.logo=!sl.logo;touch();return render()}
   if(a==='vfull'){S.slides[+b.dataset.i].full=b.dataset.v;touch();return render()}
   if(a==='cc'){S.slides[+b.dataset.i].items[+b.dataset.j].color=+b.dataset.v;touch();return render()}
   if(a==='itadd'){const it=S.slides[+b.dataset.i].items;it.push({title:'',desc:'',color:it.length});touch();return render()}
