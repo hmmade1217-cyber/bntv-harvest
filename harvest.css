@@ -312,3 +312,4 @@
 .t-tg .tg-w span{display:inline-flex;align-items:center;gap:12px;padding:14px 26px;border-radius:40px;background:rgba(255,255,255,.08);font-weight:700;font-size:34px;animation:up .6s cubic-bezier(.2,.8,.2,1) both}
 .t-tg .tg-w span b{width:14px;height:14px;border-radius:50%;background:var(--acc)}
 .t-tg .tg-nt{margin-top:34px;font-weight:700;font-size:28px;line-height:1.5;opacity:.8}
+.sk-maydani .plate::before{display:none!important}
