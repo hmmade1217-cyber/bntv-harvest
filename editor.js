@@ -6,7 +6,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const M=window.LIBYA_MAP,DEF=BNHarvest.DEF,CARDC=BNHarvest.CARDC;
-const TYPES={headline:['📰','عنوان وصورة'],platform:['📱','منصة (أرقام)'],post:['🔥','المنشور الأبرز'],totals:['📊','الحصيلة'],statement:['💬','افتتاحية / ختام'],number:['🔢','رقم كبير'],map:['📍','خريطة'],cards:['🗂','بطاقات ونسبة'],video:['🎬','فيديو (صورة تُستبدل بالفيديو في المونتاج)']};
+const TYPES={headline:['📰','عنوان وصورة'],platform:['📱','منصة (أرقام)'],post:['🔥','المنشور الأبرز'],totals:['📊','الحصيلة'],statement:['💬','افتتاحية / ختام'],trio:['🔢','ثلاثة أرقام'],journey:['🧭','رحلة / محطات'],tags:['🏷','رقم وقائمة'],number:['🔢','رقم كبير'],map:['📍','خريطة'],cards:['🗂','بطاقات ونسبة'],video:['🎬','فيديو (صورة تُستبدل بالفيديو في المونتاج)']};
 const uid=()=>Math.random().toString(36).slice(2,10);
 let D=null,user=null,cur=0,openId=null,status='',saveT=null,dirty=false,pv=null,full=null;
 function toast(t,ms=2600){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms)}
@@ -20,6 +20,9 @@ function newSlide(t){const b={id:uid(),type:t,side:'left',strip:''};
   if(t==='platform')Object.assign(b,{name:'',tag:'',logo:null,main:M(),side:[Object.assign(M(),{kind:'num'}),Object.assign(M(),{kind:'num'})],months:[],monthsLabel:''});
   if(t==='post')Object.assign(b,{frame:'phone',kicker:'',title:'',value:'',decimals:0,unit:'',label:'',img:null});
   if(t==='totals')Object.assign(b,{a:M(),b:M(),routeLabel:'',route:'',ageFrom:'',ageTo:'',ageLabel:'',ageUnit:'سنة'});
+  if(t==='trio')Object.assign(b,{kicker:'',items:[M(),M(),M()],note:''});
+  if(t==='journey')Object.assign(b,{value:'',title:'',kicker:'',stops:'',note:''});
+  if(t==='tags')Object.assign(b,{kicker:'',value:'',decimals:0,unit:'',label:'',tags:'',note:''});
   if(t==='statement')Object.assign(b,{kicker:'',title:'',body:'',quote:false,logo:false});
   if(t==='headline')Object.assign(b,{title:'',body:'',img:null});
   if(t==='number')Object.assign(b,{title:'',value:0,decimals:0,unit:''});
@@ -115,7 +118,9 @@ const REG={
   'po-d':{n:'إطار المنشور',g:[COLS(['--acc','الحافة وزر التشغيل'])]},'po-t':{n:'نص المنشور',g:[{g:'النص',f:[px('--fs','حجم العنوان',44)]},COLS(['--plate','الفريم'],['--txt','النص'],['--acc','اللون المميز'])]},
   'to-a':{n:'الرقم الأول',g:[{g:'النص',f:[px('--fs','حجم الرقم',138)]},COLS(['--plate','الفريم'],['--acc','الوحدة'])]},'to-b':{n:'الرقم الثاني',g:[{g:'النص',f:[px('--fs','حجم الرقم',138)]},COLS(['--plate','الفريم'],['--acc','الوحدة'])]},
   'to-r':{n:'الوصول',g:[COLS(['--acc','اللون المميز'],['--txt','النص'])]},'to-g':{n:'الفئة العمرية',g:[COLS(['--acc','اللون المميز'],['--txt','النص'])]},
-  'st-i':{n:'أيقونات المنصات',g:[]},'st-k':{n:'السطر الصغير',g:[COLS(['--acc','الخلفية'])]},'st-t':{n:'النص الرئيسي',g:[{g:'النص',f:[px('--fs','الحجم',70),sel('--ff','نوع الخط',FONTS)]},COLS(['--txt','النص'])]},'st-b':{n:'النص الثاني',g:[{g:'النص',f:[px('--fs','الحجم',38)]},COLS(['--logo','النص'])]},'st-l':{n:'الشعار',g:[COLS(['--logo','الشعار'])]},
+  'st-i':{n:'أيقونات المنصات',g:[]},'tr-k':{n:'السطر الصغير',g:[COLS(['--acc','الخلفية'])]},'tr-0':{n:'الرقم 1',g:[{g:'النص',f:[px('--fs','حجم الرقم',138)]},COLS(['--plate','الفريم'],['--acc','الوحدة'])]},'tr-1':{n:'الرقم 2',g:[{g:'النص',f:[px('--fs','حجم الرقم',138)]},COLS(['--plate','الفريم'],['--acc','الوحدة'])]},'tr-2':{n:'الرقم 3',g:[{g:'النص',f:[px('--fs','حجم الرقم',138)]},COLS(['--plate','الفريم'],['--acc','الوحدة'])]},'tr-n':{n:'النص السفلي',g:[]},
+  'jr-h':{n:'عنوان الرحلة',g:[{g:'النص',f:[px('--fs','حجم الرقم',150)]},COLS(['--plate','الفريم'],['--acc','الرقم'])]},'jr-t':{n:'مسار المحطات',g:[COLS(['--acc','اللون المميز'])]},'jr-n':{n:'النص السفلي',g:[]},
+  'tg-m':{n:'الرقم',g:[{g:'النص',f:[px('--fs','حجم الرقم',230)]},COLS(['--acc','الوحدة'])]},'tg-c':{n:'القائمة',g:[COLS(['--acc','النقاط'])]},'st-k':{n:'السطر الصغير',g:[COLS(['--acc','الخلفية'])]},'st-t':{n:'النص الرئيسي',g:[{g:'النص',f:[px('--fs','الحجم',70),sel('--ff','نوع الخط',FONTS)]},COLS(['--txt','النص'])]},'st-b':{n:'النص الثاني',g:[{g:'النص',f:[px('--fs','الحجم',38)]},COLS(['--logo','النص'])]},'st-l':{n:'الشعار',g:[COLS(['--logo','الشعار'])]},
   vf:{n:'إطار الفيديو',g:[{g:'الإطار',f:[px('--vx','البعد من اليسار',362),px('--vy','البعد من الأعلى',216),px('--vw','العرض',935),px('--vh','الارتفاع',526),px('--vr','الاستدارة',46),px('--abw','سماكة الإطار',5)]},{g:'العنوان',f:[px('--fs','حجم الخط',40)]},COLS(['--acc','الإطار وزر التشغيل'])]},
   'sc-tile':{n:'بطاقة الملف',g:[COLS(['--c','البطاقة'],['--t','النص'])]},
   side:{n:'الشريط الجانبي',g:[COLS(['--sc','الشريط'],['--sct','النص'],['--sl','الحواف والشارة'])]},
@@ -234,11 +239,17 @@ function body(s,i){const p=`slides.${i}`;let h='';
   if(s.type==='statement')h=`${F('السطر الصغير (اختياري)',p+'.kicker',{ph:'منذ فبراير 2026'})}${F('النص الرئيسي',p+'.title',{ta:1,rows:3})}${F('النص الثاني',p+'.body',{ta:1,rows:2})}
     <div class="row"><button class="btn sm ${s.quote?'pri':''}" data-a="stq" data-i="${i}">” علامة اقتباس</button><button class="btn sm ${s.logo?'pri':''}" data-a="stl" data-i="${i}">شعار «القصة الكاملة» تحت النص</button></div>
     <label class="f">أيقونات المنصات فوق النص</label><div class="row" style="flex-wrap:wrap;gap:6px">${Object.keys(window.BNSocial||{}).map(k=>`<button class="btn sm ${(s.icons||[]).includes(k)?'pri':''}" data-a="sticon" data-i="${i}" data-v="${k}">${BNSocial[k].n}</button>`).join('')}</div>`;
+  if(s.type==='trio'){s.items=s.items||[];while(s.items.length<3)s.items.push({pre:'',value:'',unit:'',label:''});
+    h=`${F('السطر الصغير (اختياري)',p+'.kicker',{ph:'الرياضة في 2026'})}${[0,1,2].map(j=>MF(p+'.items.'+j,'الرقم '+(j+1))).join('')}${F('نص تحت الأرقام (اختياري)',p+'.note')}`}
+  if(s.type==='journey')h=`<div class="g2">${F('الرقم (اختياري)',p+'.value',{num:1})}${F('العنوان',p+'.title',{ph:'محطات خارجية'})}</div>${F('السطر الصغير',p+'.kicker')}
+    ${F('المحطات — كل محطة في سطر: الاسم | الوصف (الأخيرة تُبرز)',p+'.stops',{ta:1,rows:6,ph:'بنغازي | الانطلاق\nرادس | تونس'})}${F('نص تحت المسار',p+'.note')}`;
+  if(s.type==='tags')h=`${F('السطر الصغير',p+'.kicker')}<div class="g2">${F('الرقم',p+'.value',{num:1})}${F('الوحدة',p+'.unit',{ta:1,rows:2})}</div>${F('الوصف',p+'.label',{ta:1,rows:2})}
+    ${F('القائمة (افصل بينها بـ | )',p+'.tags',{ph:'ليبيا|مصر|تونس'})}${F('نص تحت القائمة',p+'.note')}`;
   if(s.type==='video')h=`${imgF(p+'.img')}<p class="hint">على الشاشة تظهر الصورة داخل إطار مع زر تشغيل. الضغطة التالية (المسطرة) تكبّرها إلى ملء الشاشة. هذه اللقطة هي التي يُلصق فوقها الفيديو الجاهز في المونتاج، والضغطة بعدها تنتقل إلى الملف التالي.</p>
     ${F('عنوان صغير على الصورة (اختياري)',p+'.title',{ph:'مثل: شاهد التقرير'})}
     <label class="f">عند التكبير تملأ الصورة<div class="seg2"><button class="${(s.full||'all')==='all'?'on':''}" data-a="vfull" data-i="${i}" data-v="all">الشاشة كاملة</button><button class="${s.full==='front'?'on':''}" data-a="vfull" data-i="${i}" data-v="front">الواجهة الأمامية فقط</button></div></label>`;
   return h+sideF(p)+F('عنوان الشريط الجانبي (اختياري — بدل اسم الملف)',p+'.strip',{ph:'مثل: الإعمار والمشاريع'})}
-function summary(s){if(s.type==='platform')return (s.name||'منصة')+' — '+((s.main||{}).value||'')+' '+((s.main||{}).unit||'')+' '+((s.main||{}).label||'');if(s.type==='post')return (s.title||'منشور').replace(/\n/g,' ')+' — '+(s.value||'')+' '+(s.unit||'');if(s.type==='totals')return 'الحصيلة — '+((s.a||{}).value||'')+' '+((s.a||{}).unit||'')+' · '+((s.b||{}).value||'')+' '+((s.b||{}).unit||'');if(s.type==='statement')return (s.title||'نص').replace(/\n/g,' ');if(s.type==='video')return 'فيديو'+(s.title?': '+s.title:'')+(s.img?'':' — بلا صورة بعد');if(s.type==='number')return (s.title||'رقم')+' — '+(s.value||0)+' '+(s.unit||'');if(s.type==='map')return (s.title||'خريطة')+` (${(s.pins||[]).length} نقاط)`;if(s.type==='cards')return (s.items||[]).map(c=>c.title).filter(Boolean).join(' · ')||'بطاقات';return s.title||'عنوان وصورة'}
+function summary(s){if(s.type==='trio')return (s.items||[]).map(x=>(x.value||'')+' '+(x.label||'')).join(' · ');if(s.type==='journey')return (s.value?s.value+' ':'')+(s.title||'محطات');if(s.type==='tags')return (s.value||'')+' '+String(s.unit||'').replace(/\n/g,' ')+' — '+String(s.tags||'').replace(/\|/g,'، ');if(s.type==='platform')return (s.name||'منصة')+' — '+((s.main||{}).value||'')+' '+((s.main||{}).unit||'')+' '+((s.main||{}).label||'');if(s.type==='post')return (s.title||'منشور').replace(/\n/g,' ')+(s.value!==''&&s.value!=null?' — '+s.value+' '+(s.unit||''):'');if(s.type==='totals')return 'الحصيلة — '+((s.a||{}).value||'')+' '+((s.a||{}).unit||'')+' · '+((s.b||{}).value||'')+' '+((s.b||{}).unit||'');if(s.type==='statement')return (s.title||'نص').replace(/\n/g,' ');if(s.type==='video')return 'فيديو'+(s.title?': '+s.title:'')+(s.img?'':' — بلا صورة بعد');if(s.type==='number')return (s.title||'رقم')+' — '+(s.value||0)+' '+(s.unit||'');if(s.type==='map')return (s.title||'خريطة')+` (${(s.pins||[]).length} نقاط)`;if(s.type==='cards')return (s.items||[]).map(c=>c.title).filter(Boolean).join(' · ')||'بطاقات';return s.title||'عنوان وصورة'}
 /* ---------- views ---------- */
 function renderLogin(){if(pv){pv.destroy();pv=null}
   app.innerHTML=`<div class="login"><div class="box"><div class="mk"></div><h2 style="font-size:22px">القصة الكاملة — موقع التحرير</h2><p class="hint">حصاد العام 2026 · تلفزيون بنغازي</p>

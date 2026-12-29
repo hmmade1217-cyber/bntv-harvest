@@ -51,6 +51,17 @@ window.BNHarvestDemo=function(){id=0;return {title:'حصاد العام 2026',se
   S({type:'totals',a:{pre:'أكثر من',value:450,unit:'مليون',label:'مشاهدة'},b:{value:880,unit:'ألف',label:'متابع'},routeLabel:'الوصول',route:'بنغازي|طرابلس|العواصم العربية',ageFrom:18,ageTo:44,ageLabel:'الفئة الأكثر متابعة: الشباب'}),
   S({type:'statement',quote:true,title:'الأرقام لا تصنع التاريخ وحدها..\nلكنها حين تأتي من نبض الناس، تصبح شهادة',body:'تلفزيون بنغازي.. من بنغازي إلى العالم، وللحكاية بقية',logo:true}),
   S({type:'video',title:'',img:null,full:'all'})]}
- ,{key:'maydani',name:'تغطيات ميدانية',pre:'',on:true,slides:[]}
+ ,{key:'maydani',name:'تغطيات ميدانية',pre:'',on:true,slides:[
+  S({type:'trio',kicker:'الرياضة في 2026',items:[{pre:'أكثر من',value:250,decimals:0,unit:'',label:'حدثاً رياضياً'},{pre:'',value:26,decimals:0,unit:'',label:'ملعباً وموقعاً'},{pre:'',value:9,decimals:0,unit:'',label:'دول'}],note:'عامٌ كامل من الحضور الميداني'}),
+  S({type:'statement',kicker:'اختبار الحضور الميداني',title:'من نقلِ النتائج..\nإلى مواكبةٍ حيّة',body:'تتصدرها رحلة عدستنا مع بطولة كأس العالم'}),
+  S({type:'map',title:'18 محطة\nداخلية\nمن الشرق\nإلى الغرب',pins:P('بنغازي','البيضاء','درنة','طبرق','أجدابيا','سرت','مصراتة','الخمس','ترهونة','الزاوية'),pos:MP()}),
+  S({type:'headline',title:'أهازيج المدرجات..\nوكواليس الأندية',body:'تغطية لم تترك الميدان ساكناً\nمن بنغازي الكبرى إلى الزاوية',img:null}),
+  S({type:'post',frame:'wide',kicker:'المحطة الأبرز محلياً',title:'الأهلي بنغازي ×\nالإفريقي التونسي',value:'',unit:'',label:'إشادة واسعة من الجمهور التونسي\nبجودة الصوت والصورة',img:null}),
+  S({type:'journey',value:8,title:'محطات خارجية',kicker:'اتسعت الرقعة خارج الحدود',stops:'بنغازي | الانطلاق\nرادس | تونس\nالقاهرة | مصر\nأكرا | غانا\nكأس العالم | الولايات المتحدة',note:'حتى بلغت الذروة مع مراسلنا في المونديال'}),
+  S({type:'post',frame:'phone',kicker:'ذروة التغطية',title:'مراسلنا في\nبطولة كأس العالم',value:'',unit:'',label:'تغطيات متواصلة\nمن قلب البطولة',img:null}),
+  S({type:'tags',kicker:'خلف الصورة',value:17,decimals:0,unit:'اسماً\nوعدسة',label:'تنسج اليوميات\nعبر منصاتنا',tags:'إدارات|مراسلون|معدّون',note:'فريق واحد خلف كل لقطة'}),
+  S({type:'tags',kicker:'جمهور عابر للحدود',value:9,decimals:0,unit:'دول',label:'يصلها صوتنا',tags:'ليبيا|مصر|تونس|الولايات المتحدة',note:'من ليبيا إلى الولايات المتحدة'}),
+  S({type:'statement',quote:true,logo:true,pos:V({'st-t':{v:{'--fs':'54px'}},'st-b':{v:{'--fs':'32px'}}}),title:'تُكتب النهايات وتُطوى الجولات..\nلكن الأثر يبقى لمن التقط اللحظة',body:'هكذا أُسدلت ستارة الرياضة في 2026.. والصفّارة لم تَقل كلمتها الأخيرة'}),
+  S({type:'video',title:'',img:null,full:'all'})]}
 ]}};
 })();
