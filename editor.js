@@ -290,7 +290,7 @@ function render(){
       <div class="sec">
         <div class="box" style="margin-bottom:10px"><div class="g2"><label class="f">اسم الملف<input data-sname value="${esc(S.name)}"></label><label class="f">النص الصغير فوق الاسم<input data-spre value="${esc(S.pre!=null?S.pre:(DEF[cur].pre!=null?DEF[cur].pre:'الحصاد'))}" placeholder="بلا نص"></label>
           <label class="f">على الشاشة<div class="seg2"><button class="${S.on!==false?'on':''}" data-a="on" data-v="1">ظاهر</button><button class="${S.on===false?'on':''}" data-a="on" data-v="0">مخفي</button></div></label></div></div>
-        <h2>الشرائح (${S.slides.length})</h2>
+        <div class="row" style="justify-content:space-between;align-items:center"><h2>الشرائح (${S.slides.length})</h2><button class="btn ${S.slides.length?'sm':'pri'}" data-a="secdemo">📥 تعبئة هذا الملف بالمحتوى الجاهز</button></div>
         <div class="cards">${S.slides.length?'':'<p class="hint">لا توجد شرائح في هذا الملف بعد — أضف أول شريحة من الأسفل.</p>'}${S.slides.map((s,i)=>`<div class="cd ${openId===s.id?'op':''}" id="cd-${s.id}"><div class="cdh"><span class="n" style="background:${d.color};color:${d.ink}">${i+1}</span><div class="t" data-a="tog" data-id="${s.id}"><b>${TYPES[s.type][0]} ${TYPES[s.type][1]} · المذيع ${s.side==='right'?'يمين':'يسار'}</b><span>${esc(summary(s))}</span></div>
           <button class="btn sm" data-a="up" data-i="${i}" ${i===0?'disabled':''}>▲</button><button class="btn sm" data-a="down" data-i="${i}" ${i===S.slides.length-1?'disabled':''}>▼</button><button class="btn sm dn" data-a="del" data-i="${i}">🗑</button></div>
           ${openId===s.id?`<div class="cdb">${body(s,i)}</div>`:''}</div>`).join('')}</div>
@@ -324,6 +324,9 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!
   if(a==='publish')return publish();
   if(a==='guide'){guideOn=!guideOn;try{localStorage.setItem('hv-guide',guideOn?'1':'0')}catch(x){}return render()}
   if(a==='full')return openFull();
+  if(a==='secdemo'){const dm=BNHarvestDemo(),src=(dm.sections||[]).find(x=>x.key===DEF[cur].key);if(!src||!src.slides.length)return toast('لا يوجد محتوى جاهز لهذا الملف');
+    const S=SEC();if(S.slides.length&&!await ask(`استبدال شرائح «${S.name}» الحالية (${S.slides.length}) بالمحتوى الجاهز؟ باقي الملفات لن تتغير.`,'استبدال'))return;
+    S.slides=src.slides;if(src.pre!=null)S.pre=src.pre;S.on=true;openId=null;touch();toast('✓ تمت التعبئة — اضغط «نشر إلى الشاشة» لتظهر');return render()}
   if(a==='demo'){if(!await ask('استبدال المسودة الحالية بالمحتوى التجريبي؟','استبدال'))return;D=BNHarvestDemo();openId=null;touch();return render()}
   if(a==='clear'){if(!await ask('مسح كل الشرائح من المسودة؟ (لا يتغير ما على الشاشة حتى تنشر)','مسح'))return;D=blank();openId=null;touch();return render()}
   if(a==='sec'){cur=+b.dataset.i;openId=null;return render()}
